@@ -1,0 +1,944 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>imaginaAI</title>
+<meta name="claude:search" content="imaginaAI é um jogo de cartas online para 3 a 8 pessoas, de pistas e imaginação. A cada rodada um narrador escolhe uma carta ilustrada e dá uma pista, os outros jogadores escolhem cartas da própria mão que combinem, e todos votam tentando achar a carta do narrador. Tem salas com código, placar até 30 pontos e cartas com ilustrações oníricas desenhadas em SVG. É um jogo de festa no gênero de associação de imagens e narrativa.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f4ece2,#1c1127);--bg2:light-dark(#eadfd0,#28193a);--ink:light-dark(#2a1838,#f3e8f7);
+--soft:light-dark(#6b5878,#b9a5c7);--line:light-dark(#d7c6b6,#3d2a52);
+--acc:#ff7a59;--acc-ink:#2a1206;--teal:light-dark(#178c80,#4fd1c0);--panel:light-dark(#fffaf3,#24162f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Young Serif",Georgia,serif;font-weight:400;line-height:1.08;margin:0}
+button,input{font:inherit}
+button{min-height:44px;border-radius:999px;border:0;padding:0 22px;font-weight:800;cursor:pointer;background:var(--acc);color:var(--acc-ink)}
+button.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px var(--line)}
+button.small{min-height:36px;padding:0 14px;font-size:14px}
+button:disabled{opacity:.45;cursor:not-allowed}
+button:focus-visible,input:focus-visible,.card:focus-visible{outline:3px solid var(--teal);outline-offset:3px}
+input{min-height:48px;font-size:16px;border-radius:14px;border:2px solid var(--line);background:var(--panel);color:var(--ink);padding:0 14px;width:100%}
+.wrap{max-width:1240px;margin:0 auto;padding:0 18px}
+.hidden{display:none!important}
+.muted{color:var(--soft)}
+.err{color:#e0453a;font-weight:700;min-height:1.5em}
+
+/* home */
+#home{min-height:100vh;padding:32px 0 60px;overflow:hidden;background:
+ radial-gradient(ellipse at 70% 10%,light-dark(#ffd9c4,#4a2660) 0,transparent 55%),
+ radial-gradient(ellipse at 10% 90%,light-dark(#cfeee8,#123c46) 0,transparent 50%),var(--bg)}
+.hero{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:40px;align-items:center}
+.hero h1{font-size:clamp(44px,8vw,84px)}
+.hero p.lead{font-size:19px;max-width:34em}
+.fan{position:relative;height:clamp(280px,42vw,440px)}
+.fan .card{position:absolute;width:44%;left:28%;top:6%;transform-origin:50% 120%}
+.join{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:20px;display:grid;gap:12px;margin-top:22px;max-width:460px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.row>input{flex:1 1 160px}
+#regras{margin-top:44px;padding-top:34px;border-top:1px solid var(--line)}
+#regras h2{font-size:clamp(30px,4.5vw,44px);margin-bottom:6px}
+#regras h3{font-size:22px;margin:30px 0 12px}
+#regras p{max-width:68ch}
+.steps{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:14px;counter-reset:s}
+.steps li{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px;counter-increment:s}
+.steps li::before{content:counter(s);display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--acc);color:var(--acc-ink);font-weight:800;margin-bottom:8px}
+.steps b{display:block;font-size:17px;margin-bottom:4px}
+.pts3{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.pts3>div{border-radius:18px;padding:16px;border:1px solid var(--line);background:var(--panel)}
+.pts3>div.good{border-color:var(--teal);box-shadow:inset 0 0 0 1px var(--teal)}
+.pts3 h4{margin:0 0 6px;font-size:17px}
+.pts3 ul{margin:0;padding-left:1.1em}
+.notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.notes>div{padding:14px 16px;border-left:4px solid var(--acc);background:var(--panel);border-radius:0 14px 14px 0}
+@media(max-width:760px){.hero{grid-template-columns:minmax(0,1fr);gap:16px}.fan{order:-1;height:250px;margin-top:8px}.fan .card{width:34%;left:33%;top:4%}}
+
+/* cards */
+.card{position:relative;aspect-ratio:2/3;border-radius:12px;overflow:hidden;background:#222;box-shadow:0 2px 0 rgba(0,0,0,.15),0 10px 24px -8px rgba(20,5,30,.55);border:4px solid #fbf4ea;transition:transform .18s,box-shadow .18s}
+.card svg{display:block;width:100%;height:100%}
+.card.pick{cursor:pointer}
+.card.pick:hover{transform:translateY(-6px)}
+.card.sel{transform:translateY(-10px);border-color:var(--acc);box-shadow:0 0 0 3px var(--acc),0 14px 28px -8px rgba(20,5,30,.6)}
+.card.dim{opacity:.45;filter:saturate(.5)}
+.card.win{border-color:#f5c451;box-shadow:0 0 0 4px #f5c451,0 14px 28px -8px rgba(20,5,30,.6)}
+.zoom{position:absolute;right:6px;top:6px;width:34px;height:34px;min-height:0;padding:0;border-radius:50%;background:rgba(20,10,30,.55);color:#fff;font-size:17px;line-height:34px}
+.num{position:absolute;left:6px;top:6px;background:#fbf4ea;color:#2a1838;border-radius:999px;font-weight:800;min-width:28px;height:28px;display:grid;place-items:center;font-size:15px;padding:0 6px}
+.tag{position:absolute;left:6px;right:6px;bottom:6px;background:rgba(251,244,234,.94);color:#2a1838;border-radius:10px;padding:4px 8px;font-size:13px;line-height:1.3}
+.tag b{font-weight:800}
+.chips{display:flex;flex-wrap:wrap;gap:3px;margin-top:3px}
+.chip{display:inline-flex;align-items:center;gap:4px;border-radius:999px;padding:1px 7px 1px 3px;font-size:12px;font-weight:700;background:#eee3d4}
+.dot{width:14px;height:14px;border-radius:50%;display:inline-block;flex:none;box-shadow:inset 0 0 0 2px rgba(0,0,0,.15)}
+
+/* lobby + game */
+header.bar{background:var(--bg2);border-bottom:1px solid var(--line)}
+header.bar .wrap{display:flex;gap:14px;align-items:center;justify-content:space-between;min-height:64px;flex-wrap:wrap;padding-block:8px}
+.brand{font-family:"Young Serif",serif;font-size:24px}
+.code{font-weight:800;letter-spacing:.12em;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:4px 10px}
+#lobby main{padding-block:36px}
+.lobbygrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px}
+@media(max-width:760px){.lobbygrid{grid-template-columns:minmax(0,1fr)}}
+.bigcode{font-family:"Young Serif",serif;font-size:clamp(52px,10vw,96px);letter-spacing:.08em;line-height:1}
+.plist{list-style:none;padding:0;margin:12px 0;display:grid;gap:8px}
+.plist li{display:flex;align-items:center;gap:10px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:8px 12px;min-height:52px}
+.plist li .nm{flex:1;font-weight:700;overflow-wrap:anywhere}
+label.check{display:flex;gap:10px;align-items:flex-start;cursor:pointer}
+label.check input{width:22px;height:22px;min-height:0;margin-top:3px;flex:none}
+
+#game main{padding-top:18px;padding-bottom:40px;display:grid;gap:18px;grid-template-columns:280px minmax(0,1fr);align-items:start}
+#game .col{display:grid;gap:18px}
+#side{order:-1;position:sticky;top:12px;background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:16px}
+#side h3{font-size:22px;margin-bottom:10px}
+.side-rank{list-style:none;padding:0;margin:0;display:grid;gap:6px}
+.side-rank li{display:grid;grid-template-columns:22px 16px minmax(0,1fr) auto auto;gap:8px;align-items:center;padding:8px 10px;border-radius:12px;background:var(--bg);border:1px solid transparent;font-size:15px}
+.side-rank li.st{border-color:var(--acc)}
+.side-rank li.me{background:light-dark(#d9f2ee,#123d3a);border:2px solid var(--teal);box-shadow:0 4px 14px -6px var(--teal)}
+.side-rank li.me .nm{font-weight:800}
+.side-rank li.me.st{border-color:var(--teal);box-shadow:0 0 0 2px var(--acc)}
+.side-rank .pos{font-weight:800;color:var(--soft);text-align:right}
+.side-rank .nm{font-weight:700;overflow-wrap:anywhere;line-height:1.25}
+.side-rank .nm small{display:block;font-weight:600;font-size:12px;color:var(--soft)}
+.side-rank .nm small.stm{color:var(--acc)}
+.side-rank .pts{font-weight:800;font-size:18px;text-align:right}
+.side-rank .gain{font-weight:800;color:var(--teal);font-size:13px}
+.side-rank button{min-height:32px;width:32px;padding:0;font-size:16px}
+@media(max-width:900px){#game main{grid-template-columns:minmax(0,1fr)}#side{position:static}}
+.swatches{display:flex;flex-wrap:wrap;gap:10px}
+.invite{display:flex;gap:18px;align-items:center;flex-wrap:wrap;margin:4px 0 24px}
+.qr{background:#fff;padding:8px;border-radius:14px;width:168px;height:168px;flex:none;box-shadow:0 0 0 1px var(--line)}
+.qr svg{display:block;width:100%;height:100%}
+.invtxt{flex:1 1 200px}
+.sw{width:44px;height:44px;min-height:0;padding:0;border-radius:50%;box-shadow:inset 0 0 0 3px rgba(0,0,0,.12)}
+.sw.on{outline:3px solid var(--ink);outline-offset:3px}
+.sw:disabled{opacity:.25}
+.score{display:grid;gap:6px}
+.track{position:relative;height:34px;border-radius:999px;background:var(--panel);border:1px solid var(--line)}
+.track .tok{position:absolute;top:50%;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;border:2px solid var(--panel);transition:left .6s}
+.track .goal{position:absolute;right:10px;top:50%;transform:translateY(-50%);font-size:12px;font-weight:800;color:var(--soft)}
+.players{display:flex;flex-wrap:wrap;gap:8px}
+.pl{display:flex;align-items:center;gap:7px;border-radius:999px;padding:5px 12px 5px 6px;background:var(--panel);border:1px solid var(--line);font-size:14px}
+.pl b{font-weight:800}
+.pl.st{box-shadow:inset 0 0 0 2px var(--acc)}
+.pl .st-mark{font-size:12px;font-weight:800;color:var(--acc)}
+.pl .gain{font-weight:800;color:var(--teal)}
+.stage{background:var(--bg2);border-radius:24px;padding:20px;border:1px solid var(--line);display:grid;gap:14px}
+.hint{font-size:17px}
+.clue{font-family:"Young Serif",serif;font-size:clamp(26px,4.5vw,44px);line-height:1.15;overflow-wrap:anywhere}
+.clue small{display:block;font-family:"Nunito Sans",sans-serif;font-size:14px;color:var(--soft)}
+.table{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:14px}
+.hand{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:12px}
+.handbox h3{font-size:22px;margin-bottom:10px}
+.actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.actions input{flex:1 1 260px}
+.outcome{font-weight:700;font-size:17px}
+.rank{list-style:none;padding:0;margin:0;display:grid;gap:8px;max-width:520px}
+.rank li{display:flex;gap:12px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 14px;font-size:18px}
+.rank li .nm{flex:1;font-weight:700}
+.rank li.first{border-color:#f5c451;box-shadow:0 0 0 2px #f5c451}
+
+#overlay{position:fixed;inset:0;background:rgba(15,6,22,.82);display:grid;place-items:center;z-index:20;padding:20px}
+#overlay .card{width:min(420px,80vw,calc(80vh*2/3));cursor:zoom-out}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-weight:700;z-index:30}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <filter id="grain" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 .5  0 0 0 0 .45  0 0 0 0 .4  0 0 0 .22 0"/></filter>
+ <radialGradient id="vig" cx="50%" cy="45%" r="70%"><stop offset="60%" stop-color="#000" stop-opacity="0"/><stop offset="100%" stop-color="#000" stop-opacity=".35"/></radialGradient>
+</svg>
+
+<section id="home">
+ <div class="wrap hero">
+  <div>
+   <h1>imaginaAI</h1>
+   <p class="lead">Um jogo de pistas e imaginação para 3 a 8 pessoas. O narrador escolhe uma carta e diz uma pista. Os outros escondem cartas parecidas na mesa. Todo mundo tenta adivinhar qual era a do narrador.</p>
+   <div class="join">
+    <label for="nick"><b>Seu apelido</b></label>
+    <input id="nick" maxlength="20" autocomplete="nickname" placeholder="Como os outros vão te ver">
+    <button id="btnCreate">Criar uma sala</button>
+    <div class="row">
+     <input id="joinCode" maxlength="4" placeholder="Código da sala" aria-label="Código da sala" style="text-transform:uppercase">
+     <button id="btnJoin" class="ghost">Entrar</button>
+    </div>
+    <div id="homeErr" class="err" role="alert"></div>
+    <div id="homeNote" class="muted" style="font-size:14px">Conectando…</div>
+   </div>
+  </div>
+  <div class="fan" id="fan" aria-hidden="true"></div>
+ </div>
+
+ <div class="wrap" id="regras">
+  <h2>Regras do jogo</h2>
+  <p>Cada carta é uma ilustração cheia de possibilidades. A cada rodada, alguém vira narrador e tenta fazer uma pista que só <b>parte</b> da mesa consiga decifrar.</p>
+
+  <h3>Antes de começar</h3>
+  <ul>
+   <li>De 3 a 8 jogadores. Cada um escolhe um apelido e uma cor na sala de espera.</li>
+   <li>Cada pessoa recebe 6 cartas (7 se forem só 3 jogadores). O baralho tem 250 cartas.</li>
+   <li>O primeiro narrador é quem entrou primeiro na sala. Depois, a vez passa em ordem para o próximo.</li>
+  </ul>
+
+  <h3>Como é uma rodada</h3>
+  <ol class="steps">
+   <li><b>A pista</b>O narrador escolhe uma carta da sua mão e escreve uma pista: uma palavra, uma frase, um verso de música, um som, o que quiser.</li>
+   <li><b>As cartas dos outros</b>Cada jogador escolhe da própria mão a carta que melhor combina com a pista, para enganar os outros. Com 3 jogadores, cada um escolhe 2 cartas.</li>
+   <li><b>A mesa</b>As cartas são embaralhadas junto com a do narrador e aparecem numeradas na mesa. Ninguém sabe de quem é cada uma.</li>
+   <li><b>A votação</b>Todos, menos o narrador, votam na carta que acham que é a do narrador. Ninguém pode votar na própria carta. Dá para trocar o voto até todos votarem.</li>
+   <li><b>A revelação</b>O jogo mostra a carta do narrador, de quem era cada carta e quem votou em qual. Os pontos são somados.</li>
+   <li><b>Próxima rodada</b>Todos completam a mão com cartas novas e o narrador passa para o próximo jogador.</li>
+  </ol>
+
+  <h3>Pontuação</h3>
+  <div class="pts3">
+   <div class="good"><h4>Alguns acertaram, mas não todos</h4><ul><li>Narrador: 3 pontos</li><li>Quem acertou: 3 pontos</li></ul></div>
+   <div><h4>Todos acertaram</h4><ul><li>Narrador: 0 pontos (pista fácil demais)</li><li>Os outros: 2 pontos cada</li></ul></div>
+   <div><h4>Ninguém acertou</h4><ul><li>Narrador: 0 pontos (pista difícil demais)</li><li>Os outros: 2 pontos cada</li></ul></div>
+  </div>
+  <p style="margin-top:14px"><b>Bônus de votos, em toda rodada:</b> além disso, cada jogador (menos o narrador) ganha 1 ponto para cada voto que a sua carta recebeu.</p>
+
+  <h3>Fim do jogo</h3>
+  <p>Quando alguém chega a <b>30 pontos</b>, a partida termina no fim daquela rodada. Vence quem tiver mais pontos. Em caso de empate, os empatados dividem a vitória.</p>
+
+  <h3>Detalhes</h3>
+  <div class="notes">
+   <div><b>Sobre o bônus.</b> No imaginaAI o bônus de votos vale em todas as rodadas, como em edições antigas do jogo de tabuleiro em que ele se inspira. No livro de regras mais recente desse jogo, o bônus só vale quando alguns, mas não todos, acertam.</div>
+   <div><b>Se alguém sair.</b> Quem criou a sala pode remover um jogador que saiu. Se ficarem menos de 3, a partida termina.</div>
+   <div><b>A boa pista.</b> Nem óbvia, nem impossível: o narrador só pontua quando alguns, mas não todos, acertam.</div>
+  </div>
+ </div>
+</section>
+
+<section id="lobby" class="hidden">
+ <header class="bar"><div class="wrap"><span class="brand">imaginaAI</span><button class="ghost small" id="btnLeave1">Sair da sala</button></div></header>
+ <main class="wrap lobbygrid">
+  <div>
+   <p class="muted" style="margin:0">Código da sala</p>
+   <div class="bigcode" id="lobbyCode"></div>
+   <p>Passe este código para os amigos. Eles abrem esta mesma página, escrevem um apelido e clicam em Entrar.</p>
+   <div class="invite">
+    <div id="qr" class="qr" role="img" aria-label="QR code para entrar na sala"></div>
+    <div class="invtxt">
+     <p style="margin-top:0">Ou é só apontar a câmera do celular para o QR code: ele abre o jogo já nesta sala.</p>
+     <button class="ghost small" id="btnCopy">Copiar link da sala</button>
+     <p class="muted" id="linkTxt" style="font-size:13px;overflow-wrap:anywhere;margin-bottom:0"></p>
+    </div>
+   </div>
+   <div style="margin:0 0 22px"><p style="margin:0 0 8px"><b>Escolha sua cor</b></p><div class="swatches" id="swatches"></div></div>
+   <div id="hostBox" class="hidden" style="display:grid;gap:14px">
+    <div class="actions"><button id="btnStart">Começar partida</button><span class="muted" id="startNote"></span></div>
+   </div>
+   <p id="guestWait" class="muted hidden">Esperando quem criou a sala começar a partida.</p>
+  </div>
+  <div>
+   <h2 style="font-size:30px">Jogadores <span class="muted" id="pcount"></span></h2>
+   <ul class="plist" id="lobbyList"></ul>
+  </div>
+ </main>
+</section>
+
+<section id="game" class="hidden">
+ <header class="bar"><div class="wrap"><span class="brand">imaginaAI</span><span>Sala <span class="code" id="gameCode"></span></span><button class="ghost small" id="btnLeave2">Sair</button></div></header>
+ <main class="wrap">
+  <div class="col">
+  <div class="score">
+   <div class="track" id="track"><span class="goal">30</span></div>
+  </div>
+  <div class="stage">
+   <div class="hint" id="hint"></div>
+   <div class="clue" id="clue"></div>
+   <div class="table" id="table"></div>
+   <div class="outcome" id="outcome"></div>
+   <ol class="rank hidden" id="rank"></ol>
+   <div class="actions" id="actions">
+    <input id="clueInput" maxlength="120" placeholder="Escreva sua pista" aria-label="Pista" class="hidden">
+    <button id="btnAct" class="hidden"></button>
+    <span class="muted" id="actNote"></span>
+   </div>
+  </div>
+  <div class="handbox" id="handbox">
+   <h3>Sua mão</h3>
+   <div class="hand" id="hand"></div>
+  </div>
+  </div>
+  <aside id="side" aria-label="Ranking"><h3>Ranking</h3><ol class="side-rank" id="players"></ol></aside>
+ </main>
+</section>
+
+<div id="overlay" class="hidden" role="dialog" aria-label="Carta ampliada"></div>
+<div id="toast" class="toast hidden" role="status"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+<script>
+{
+/* ================= utilidades ================= */
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function hashStr(s){let h=2166136261>>>0;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
+function rng(seed){let a=typeof seed==='number'?seed>>>0:hashStr(String(seed));return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function shuffle(arr,seed){const r=rng(seed),a=arr.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+const randId = n => Array.from(crypto.getRandomValues(new Uint8Array(n)),b=>'abcdefghijkmnpqrstuvwxyz23456789'[b%32]).join('');
+const safeId = u => String(u).replace(/[^A-Za-z0-9_\-.~:@+]/g,'_').slice(0,150).replace(/^\.{1,2}$/,'_');
+function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.remove('hidden');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.add('hidden'),3200)}
+function store(k,v){try{v===undefined?localStorage.getItem(k):localStorage.setItem(k,v)}catch(e){}}
+function load(k){try{return localStorage.getItem(k)}catch(e){return null}}
+
+/* ================= cartas (ilustrações originais em SVG) ================= */
+const DECK = 250;
+const PAL = [
+ {s1:'#ffcf9e',s3:'#ffb3a0',s2:'#f78f8f',gr:'#5b3a6b',a:'#ff5e5b',l:'#fff4e0',d:'#3b2346',glow:'#fff1c9'},
+ {s1:'#0d1238',s3:'#2a2a6e',s2:'#5a4a9f',gr:'#0e1233',a:'#ffd166',l:'#f4f1ff',d:'#090b24',night:1,glow:'#fff4c2'},
+ {s1:'#0e5e6f',s3:'#3f9ea0',s2:'#a5e3d6',gr:'#0a3b45',a:'#ff9f68',l:'#effffb',d:'#062a31',glow:'#fffbe0'},
+ {s1:'#f9e3bd',s3:'#f3bb86',s2:'#e5866b',gr:'#a4553a',a:'#2b6f8f',l:'#fff6ea',d:'#5e2a1a',glow:'#fff3d6'},
+ {s1:'#e9f8ef',s3:'#bfe9d4',s2:'#86cdb0',gr:'#3f7f6a',a:'#e8566c',l:'#ffffff',d:'#21483c',glow:'#ffffff'},
+ {s1:'#22123f',s3:'#6b2f6b',s2:'#d2788c',gr:'#1d1033',a:'#ffcf5c',l:'#ffeef3',d:'#120822',night:1,glow:'#ffd9a8'},
+ {s1:'#d6e0e7',s3:'#9fb0bd',s2:'#56656f',gr:'#1e2022',a:'#f0a500',l:'#f6f7f9',d:'#101213',glow:'#fff6dc'},
+ {s1:'#fff5c9',s3:'#fbd47c',s2:'#f2a043',gr:'#7a4b1e',a:'#3d5a98',l:'#fffbea',d:'#4a2c0e',glow:'#ffffff'},
+ {s1:'#fdeef0',s3:'#f6c6d6',s2:'#e397bb',gr:'#8e4a6b',a:'#2f8f85',l:'#fff7f9',d:'#5a2843',glow:'#ffffff'},
+ {s1:'#0b2e24',s3:'#1d5c43',s2:'#4f9a66',gr:'#08241a',a:'#ffb547',l:'#eafff0',d:'#04160f',night:1,glow:'#fff0b0'},
+ {s1:'#efe8ff',s3:'#cbbff0',s2:'#9d8fd6',gr:'#4b3f8a',a:'#ff8a5b',l:'#fbf8ff',d:'#2b2257',glow:'#ffffff'},
+ {s1:'#2c3a4b',s3:'#566a80',s2:'#9fb2c4',gr:'#1c2632',a:'#ff6b6b',l:'#eef4fa',d:'#0f151c',night:1,glow:'#fff1d0'},
+ {s1:'#06283d',s3:'#1b5e7a',s2:'#47b5c4',gr:'#04192a',a:'#ff7aa2',l:'#e9fbff',d:'#021220',night:1,glow:'#d9fbff'},
+ {s1:'#fff0e0',s3:'#ffd1b0',s2:'#ff9e7a',gr:'#2f4858',a:'#33658a',l:'#fffaf5',d:'#1d2e38',glow:'#ffffff'},
+ {s1:'#3b0d2e',s3:'#8a2b45',s2:'#ee8a5a',gr:'#24081c',a:'#ffe08a',l:'#fff0e6',d:'#170412',night:1,glow:'#ffd27a'},
+ {s1:'#e4f1f7',s3:'#b7d8e8',s2:'#7fb3d0',gr:'#2c5d7c',a:'#f2545b',l:'#ffffff',d:'#173a52',glow:'#ffffff'}
+];
+// Cada motivo é desenhado centrado em (0,0), cabendo mais ou menos em [-50,50].
+const M = {
+ lua:c=>`<circle cx="-4" r="58" fill="${c.l}" opacity=".08"/><path d="M10,-42A42,42 0 1,0 10,42A26,42 0 0,1 10,-42Z" fill="${c.l}"/><circle cx="-20" cy="8" r="4" fill="${c.a}" opacity=".35"/><circle cx="-16" cy="-20" r="2.5" fill="${c.a}" opacity=".35"/>`,
+ sol:c=>`${[...Array(12)].map((_,i)=>`<rect x="-3" y="-50" width="6" height="14" rx="3" fill="${c.a}" transform="rotate(${i*30})"/>`).join('')}<circle r="30" fill="${c.a}"/><circle r="22" fill="${c.l}" opacity=".35"/>`,
+ porta:c=>`<path d="M-40,60L40,60L24,30L-24,30Z" fill="${c.l}" opacity=".35"/><rect x="-26" y="-50" width="52" height="82" rx="4" fill="${c.d}"/><rect x="-20" y="-44" width="40" height="76" fill="${c.l}"/><path d="M-20,-44L6,-38L6,38L-20,32Z" fill="${c.a}"/><circle cx="1" cy="-2" r="2.5" fill="${c.l}"/>`,
+ chave:c=>`<circle cx="0" cy="-30" r="16" fill="none" stroke="${c.a}" stroke-width="7"/><rect x="-3.5" y="-15" width="7" height="62" fill="${c.a}"/><rect x="3" y="28" width="12" height="6" fill="${c.a}"/><rect x="3" y="39" width="8" height="6" fill="${c.a}"/>`,
+ casa:c=>`<rect x="-28" y="-6" width="56" height="44" fill="${c.l}"/><path d="M-36,-4L0,-40L36,-4Z" fill="${c.a}"/><rect x="14" y="-36" width="8" height="18" fill="${c.d}"/><rect x="-16" y="6" width="12" height="12" fill="#ffd56b"/><rect x="6" y="14" width="12" height="24" fill="${c.d}"/>`,
+ arvore:c=>`<path d="M-5,50L-3,0L3,0L5,50Z" fill="${c.d}"/><circle cy="-14" r="34" fill="${c.a}"/><circle cx="-14" cy="-24" r="16" fill="${c.l}" opacity=".18"/>${[[-12,-8],[10,-22],[14,0],[-4,-34]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="4" fill="${c.l}"/>`).join('')}`,
+ baleia:c=>`<path d="M-50,6C-46,-30 30,-34 44,-6C52,10 40,30 8,30C-24,30 -50,24 -50,6Z" fill="${c.d}"/><path d="M40,-2L58,-22L56,4L62,18Z" fill="${c.d}"/><path d="M-48,12C-30,26 20,28 40,14C30,30 -20,34 -48,12Z" fill="${c.l}" opacity=".35"/><circle cx="-30" cy="0" r="3" fill="${c.l}"/><path d="M-10,-28C-14,-44 -2,-46 -6,-56M-10,-28C-4,-42 6,-40 8,-52" stroke="${c.l}" stroke-width="3" fill="none"/>`,
+ peixe:c=>`<path d="M-40,0C-20,-26 20,-26 30,0C20,26 -20,26 -40,0Z" fill="${c.a}"/><path d="M26,0L48,-18L48,18Z" fill="${c.a}"/><circle cx="-24" cy="-4" r="4" fill="${c.l}"/><circle cx="-24" cy="-4" r="1.8" fill="${c.d}"/><path d="M-6,-16C0,-6 0,6 -6,16M6,-14C12,-4 12,4 6,14" stroke="${c.l}" stroke-width="2.5" fill="none" opacity=".6"/>`,
+ balao:c=>`<path d="M0,-50C30,-50 38,-20 26,4C18,20 8,24 6,30L-6,30C-8,24 -18,20 -26,4C-38,-20 -30,-50 0,-50Z" fill="${c.a}"/><path d="M0,-50C10,-40 12,0 4,30M0,-50C-10,-40 -12,0 -4,30" stroke="${c.l}" stroke-width="5" fill="none" opacity=".7"/><path d="M-6,30L-8,40M6,30L8,40" stroke="${c.d}" stroke-width="1.5"/><rect x="-9" y="40" width="18" height="12" rx="2" fill="${c.d}"/>`,
+ escada:c=>`<rect x="-20" y="-70" width="5" height="140" fill="${c.l}"/><rect x="15" y="-70" width="5" height="140" fill="${c.l}"/>${[...Array(9)].map((_,i)=>`<rect x="-16" y="${-62+i*16}" width="32" height="4" fill="${c.l}"/>`).join('')}`,
+ degraus:c=>`<path d="M-50,50L-50,30L-30,30L-30,10L-10,10L-10,-10L10,-10L10,-30L30,-30L30,-50L50,-50L50,50Z" fill="${c.l}"/><path d="M-50,30L-30,30L-30,10L-10,10L-10,-10L10,-10L10,-30L30,-30L30,-50" stroke="${c.a}" stroke-width="3" fill="none"/>`,
+ olho:c=>`<path d="M-50,0C-26,-34 26,-34 50,0C26,34 -26,34 -50,0Z" fill="${c.l}"/><circle r="20" fill="${c.a}"/><circle r="9" fill="${c.d}"/><circle cx="6" cy="-7" r="4" fill="${c.l}"/>${[-30,-15,0,15,30].map(x=>`<path d="M${x},${-24+Math.abs(x)/5}L${x*1.2},${-36+Math.abs(x)/4}" stroke="${c.d}" stroke-width="3" stroke-linecap="round"/>`).join('')}`,
+ relogio:c=>`<circle r="40" fill="${c.l}" stroke="${c.a}" stroke-width="6"/>${[...Array(12)].map((_,i)=>`<rect x="-1.5" y="-34" width="3" height="7" fill="${c.d}" transform="rotate(${i*30})"/>`).join('')}<path d="M0,0L0,-26M0,0L16,8" stroke="${c.d}" stroke-width="4" stroke-linecap="round"/><circle r="4" fill="${c.a}"/>`,
+ barco:c=>`<path d="M-48,0L48,0L32,22L-32,22Z" fill="${c.l}"/><path d="M-48,0L-20,-6L0,-46L20,-6L48,0Z" fill="${c.l}" opacity=".85"/><path d="M0,-46L0,22" stroke="${c.d}" stroke-width="1.5" opacity=".4"/>`,
+ farol:c=>`<path d="M-60,-46L-10,-36L-10,-28L-60,-18Z M60,-46L10,-36L10,-28L60,-18Z" fill="#fff2b3" opacity=".5"/><path d="M-14,60L-9,-26L9,-26L14,60Z" fill="${c.l}"/><path d="M-12,30L12,30L13,44L-13,44Z M-10,-2L10,-2L11,12L-11,12Z" fill="${c.a}"/><rect x="-10" y="-40" width="20" height="14" fill="#fff2b3"/><path d="M-13,-40L0,-52L13,-40Z" fill="${c.a}"/>`,
+ guarda:c=>`<path d="M-46,0C-46,-30 46,-30 46,0C38,-8 30,-8 23,0C15,-8 8,-8 0,0C-8,-8 -15,-8 -23,0C-30,-8 -38,-8 -46,0Z" fill="${c.a}"/><path d="M0,-30L0,-36" stroke="${c.d}" stroke-width="3"/><path d="M0,0L0,40C0,50 -12,50 -12,42" stroke="${c.d}" stroke-width="4" fill="none" stroke-linecap="round"/>`,
+ cogumelo:c=>`<path d="M-12,46L-8,0L8,0L12,46Z" fill="${c.l}"/><path d="M-44,4C-44,-44 44,-44 44,4Z" fill="${c.a}"/>${[[-22,-12,7],[6,-24,6],[24,-6,5],[-4,-4,4]].map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c.l}"/>`).join('')}`,
+ passaro:c=>`<path d="M-30,6C-20,-20 20,-20 26,0L42,-6L30,8C20,24 -20,24 -30,6Z" fill="${c.a}"/><path d="M-6,-4C4,-30 24,-34 30,-30C20,-20 12,-6 -6,-4Z" fill="${c.d}" opacity=".6"/><circle cx="-18" cy="-2" r="3" fill="${c.l}"/><path d="M-30,2L-42,6L-30,8Z" fill="#ffc14d"/>`,
+ xicara:c=>`<path d="M-30,-10L30,-10L24,26C22,34 -22,34 -24,26Z" fill="${c.l}"/><path d="M28,-2C46,-4 44,22 24,18" stroke="${c.l}" stroke-width="6" fill="none"/><ellipse cy="34" rx="44" ry="7" fill="${c.a}"/><ellipse cy="-10" rx="30" ry="6" fill="${c.d}" opacity=".7"/><path d="M-10,-20C-18,-30 -2,-36 -10,-48M8,-20C0,-30 16,-36 8,-48" stroke="${c.l}" stroke-width="3" fill="none" opacity=".7"/>`,
+ livro:c=>`<path d="M0,-24C-16,-34 -36,-34 -50,-28L-50,26C-36,20 -16,20 0,30Z" fill="${c.l}"/><path d="M0,-24C16,-34 36,-34 50,-28L50,26C36,20 16,20 0,30Z" fill="${c.l}" opacity=".9"/>${[-14,-4,6].map(y=>`<path d="M-42,${y}C-30,${y-4} -14,${y-4} -6,${y+2}M6,${y+2}C14,${y-4} 30,${y-4} 42,${y}" stroke="${c.d}" stroke-width="1.5" fill="none" opacity=".35"/>`).join('')}<path d="M0,-24L0,30" stroke="${c.a}" stroke-width="2"/>`,
+ coroa:c=>`<path d="M-40,20L-44,-24L-20,0L0,-34L20,0L44,-24L40,20Z" fill="${c.a}"/><rect x="-40" y="18" width="80" height="10" fill="${c.a}"/><circle cx="0" cy="8" r="5" fill="${c.l}"/><circle cx="-22" cy="10" r="3.5" fill="${c.l}"/><circle cx="22" cy="10" r="3.5" fill="${c.l}"/>`,
+ mascara:c=>`<path d="M-40,-24C-20,-36 20,-36 40,-24C44,10 24,40 0,44C-24,40 -44,10 -40,-24Z" fill="${c.l}"/><path d="M-26,-8C-20,-16 -10,-16 -6,-8C-12,-4 -20,-4 -26,-8ZM26,-8C20,-16 10,-16 6,-8C12,-4 20,-4 26,-8Z" fill="${c.d}"/><path d="M-12,22C-4,28 4,28 12,22" stroke="${c.a}" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M-30,-30C-40,-50 -20,-56 -14,-34" fill="${c.a}"/>`,
+ gato:c=>`<path d="M-24,50C-34,20 -24,-6 -14,-14L-18,-40L-4,-26L4,-26L18,-40L14,-14C24,-6 34,20 24,50Z" fill="${c.d}"/><path d="M24,46C44,46 50,24 40,10" stroke="${c.d}" stroke-width="7" fill="none" stroke-linecap="round"/><circle cx="-7" cy="-14" r="3" fill="#ffd56b"/><circle cx="7" cy="-14" r="3" fill="#ffd56b"/>`,
+ caracol:c=>`<path d="M-50,30C-40,16 30,16 44,30Z" fill="${c.l}"/><path d="M-44,26L-50,4M-40,24L-40,2" stroke="${c.l}" stroke-width="3" stroke-linecap="round"/><circle cx="8" cy="2" r="26" fill="${c.a}"/><path d="M8,2m0,-18a18,18 0 1,1 -2,0a12,12 0 1,0 2,24a6,6 0 1,0 -2,-12" stroke="${c.d}" stroke-width="3" fill="none" opacity=".6"/>`,
+ pena:c=>`<path d="M-30,46C-30,0 0,-40 30,-50C26,-10 4,30 -30,46Z" fill="${c.l}"/><path d="M-34,52L24,-40" stroke="${c.a}" stroke-width="2.5"/>${[-30,-16,-2,12].map((y,i)=>`<path d="M${-6+i*10},${y+30}L${8+i*8},${y+22}" stroke="${c.a}" stroke-width="1.5" opacity=".6"/>`).join('')}`,
+ montanha:c=>`<path d="M-60,50L-14,-40L30,50Z" fill="${c.d}"/><path d="M-10,50L26,-14L62,50Z" fill="${c.a}" opacity=".85"/><path d="M-14,-40L-24,-20L-16,-24L-10,-18L-4,-22Z" fill="${c.l}"/>`,
+ ampulheta:c=>`<rect x="-30" y="-50" width="60" height="8" rx="3" fill="${c.d}"/><rect x="-30" y="42" width="60" height="8" rx="3" fill="${c.d}"/><path d="M-24,-42L24,-42C24,-14 4,-6 4,0C4,6 24,14 24,42L-24,42C-24,14 -4,6 -4,0C-4,-6 -24,-14 -24,-42Z" fill="${c.l}" opacity=".85"/><path d="M-14,-26L14,-26C10,-14 2,-8 0,0C-2,-8 -10,-14 -14,-26ZM-18,42C-14,30 14,30 18,42Z" fill="${c.a}"/>`,
+ lanterna:c=>`<circle r="40" fill="#ffe08a" opacity=".25"/><rect x="-3" y="-54" width="6" height="12" fill="${c.d}"/><path d="M-18,-42L18,-42L22,-34L-22,-34Z" fill="${c.d}"/><rect x="-18" y="-34" width="36" height="50" fill="#ffe08a"/><path d="M-18,-34L-18,16M18,-34L18,16M0,-34L0,16" stroke="${c.d}" stroke-width="3"/><path d="M-22,16L22,16L18,24L-18,24Z" fill="${c.d}"/><path d="M0,-12C6,-4 4,6 0,8C-4,6 -6,-4 0,-12Z" fill="#ff8c42"/>`,
+ garrafa:c=>`<path d="M-10,-50L10,-50L10,-30C26,-24 28,-10 28,0L28,40C28,48 -28,48 -28,40L-28,0C-28,-10 -26,-24 -10,-30Z" fill="${c.l}" opacity=".45" stroke="${c.l}" stroke-width="2"/><rect x="-11" y="-56" width="22" height="9" rx="2" fill="${c.d}"/><path d="M-26,24C-14,18 14,30 26,24L26,40C26,46 -26,46 -26,40Z" fill="${c.a}" opacity=".7"/><path d="M-12,20L12,20L8,26L-8,26Z M0,20L0,2L10,18Z" fill="${c.d}"/>`,
+ gaiola:c=>`<path d="M-30,44L-30,-8C-30,-48 30,-48 30,-8L30,44" fill="none" stroke="${c.l}" stroke-width="3"/>${[-18,-6,6,18].map(x=>`<path d="M${x},44L${x},-30" stroke="${c.l}" stroke-width="2"/>`).join('')}<rect x="-34" y="42" width="68" height="7" fill="${c.l}"/><circle cy="-48" r="5" fill="none" stroke="${c.l}" stroke-width="3"/><path d="M-12,18C-8,4 10,4 12,14L20,12L12,22C4,30 -10,28 -12,18Z" fill="${c.a}"/>`,
+ aviao:c=>`<path d="M-46,10L46,-24L-6,26Z" fill="${c.l}"/><path d="M-6,26L46,-24L2,6Z" fill="${c.l}" opacity=".7"/><path d="M-6,26L-2,12L2,6Z" fill="${c.d}" opacity=".3"/>`,
+ pipa:c=>`<path d="M0,-50L30,-10L0,30L-30,-10Z" fill="${c.a}"/><path d="M0,-50L0,30M-30,-10L30,-10" stroke="${c.l}" stroke-width="2"/><path d="M0,30C10,44 -10,52 4,66" stroke="${c.l}" stroke-width="1.5" fill="none"/>${[[4,42],[-2,54]].map(([x,y])=>`<path d="M${x-6},${y-4}L${x+6},${y+4}M${x-6},${y+4}L${x+6},${y-4}" stroke="${c.a}" stroke-width="3"/>`).join('')}`,
+ ilha:c=>`<path d="M-44,0L44,0L20,26L6,50L-6,34L-22,22Z" fill="${c.d}"/><ellipse cy="0" rx="44" ry="7" fill="${c.a}"/><path d="M-2,0L0,-30L3,0Z" fill="${c.d}"/><circle cy="-38" r="16" fill="${c.a}"/><path d="M6,40L4,60M-4,30L-8,50" stroke="${c.l}" stroke-width="1.5" opacity=".6"/>`,
+ flor:c=>`<path d="M0,10C-6,30 6,40 0,60" stroke="#3c7a4a" stroke-width="5" fill="none"/>${[...Array(7)].map((_,i)=>`<ellipse cx="0" cy="-26" rx="11" ry="22" fill="${c.a}" transform="rotate(${i*51.4})"/>`).join('')}<circle r="12" fill="#ffd56b"/>`,
+ torre:c=>`<rect x="-18" y="-30" width="36" height="90" fill="${c.l}"/>${[-18,-6,6].map(x=>`<rect x="${x}" y="-42" width="8" height="14" fill="${c.l}"/>`).join('')}<rect x="14" y="-42" width="4" height="14" fill="${c.l}"/><path d="M-6,0C-6,-10 6,-10 6,0L6,12L-6,12Z" fill="#ffd56b"/><rect x="-8" y="36" width="16" height="24" rx="8" fill="${c.d}"/>`,
+ agua_viva:c=>`<path d="M-30,0C-30,-40 30,-40 30,0C20,-4 10,4 0,0C-10,4 -20,-4 -30,0Z" fill="${c.a}" opacity=".85"/>${[-22,-11,0,11,22].map(x=>`<path d="M${x},0C${x-6},16 ${x+6},28 ${x},48" stroke="${c.l}" stroke-width="2.5" fill="none" opacity=".75"/>`).join('')}<ellipse cx="-8" cy="-18" rx="8" ry="5" fill="${c.l}" opacity=".35"/>`,
+ planeta:c=>`<circle r="28" fill="${c.a}"/><path d="M-28,-4C-10,4 14,4 28,-2" stroke="${c.d}" stroke-width="4" fill="none" opacity=".25"/><ellipse rx="48" ry="11" fill="none" stroke="${c.l}" stroke-width="4" transform="rotate(-18)"/><path d="M-26,-8A28,28 0 0,1 26,-8" fill="${c.a}" transform="rotate(-18)"/>`,
+ cadeira:c=>`<rect x="-22" y="-50" width="6" height="100" fill="${c.a}"/><rect x="16" y="-50" width="6" height="100" fill="${c.a}"/><rect x="-22" y="-50" width="44" height="6" fill="${c.a}"/><rect x="-22" y="-34" width="44" height="4" fill="${c.a}"/><rect x="-26" y="4" width="52" height="8" fill="${c.a}"/>`,
+ vela:c=>`<circle cy="-36" r="22" fill="#ffe08a" opacity=".25"/><rect x="-12" y="-20" width="24" height="64" rx="3" fill="${c.l}"/><path d="M-12,-14C-6,-8 -4,4 -8,10L-12,10Z" fill="${c.l}" opacity=".7"/><path d="M0,-50C8,-38 6,-26 0,-24C-6,-26 -8,-38 0,-50Z" fill="#ffb347"/><rect x="-1" y="-26" width="2" height="6" fill="${c.d}"/><ellipse cy="46" rx="22" ry="5" fill="${c.a}"/>`,
+ concha:c=>`<path d="M0,30L-40,-6C-36,-40 36,-40 40,-6Z" fill="${c.l}"/>${[-30,-15,0,15,30].map(x=>`<path d="M0,30L${x},-34" stroke="${c.a}" stroke-width="2.5" opacity=".7"/>`).join('')}<path d="M-12,30L12,30L8,40L-8,40Z" fill="${c.l}"/><circle cx="0" cy="-6" r="6" fill="#fff" opacity=".9"/>`,
+ nuvem:c=>`<path d="M-44,20C-58,20 -56,0 -40,2C-42,-20 -14,-24 -8,-10C-2,-34 34,-30 30,-6C50,-8 54,20 36,20Z" fill="${c.l}"/>`,
+ espelho:c=>`<ellipse rx="30" ry="42" fill="${c.a}"/><ellipse rx="23" ry="35" fill="${c.s1}"/><path d="M-8,-20C0,-30 14,-20 10,-10" stroke="#fff" stroke-width="3" fill="none" opacity=".7"/><circle cx="4" cy="8" r="8" fill="${c.l}"/><rect x="-4" y="40" width="8" height="18" fill="${c.a}"/>`,
+ espiral:c=>`<path d="M0,0C4,-6 10,0 6,6C0,14 -14,6 -10,-6C-4,-20 18,-18 20,0C22,20 -6,30 -20,18C-36,4 -26,-30 0,-32C30,-32 40,0 30,18" stroke="${c.l}" stroke-width="5" fill="none" stroke-linecap="round"/>`,
+ estrela:c=>`<path d="M0,-44L11,-14L44,-12L18,8L27,40L0,22L-27,40L-18,8L-44,-12L-11,-14Z" fill="${c.a}"/><path d="M0,-44L11,-14L0,0Z" fill="${c.l}" opacity=".35"/>`,
+ mao:c=>`<path d="M-24,50L-26,0C-26,-6 -18,-6 -18,0L-18,-34C-18,-42 -8,-42 -8,-34L-8,-44C-8,-52 2,-52 2,-44L2,-38C2,-46 12,-46 12,-38L12,-28C12,-36 22,-36 22,-28L22,20C22,36 12,50 12,50Z" fill="${c.l}"/><circle cx="-2" cy="-4" r="9" fill="${c.a}"/>`,
+ ovo:c=>`<path d="M0,-46C24,-46 34,0 34,14C34,36 18,48 0,48C-18,48 -34,36 -34,14C-34,0 -24,-46 0,-46Z" fill="${c.l}"/><path d="M-30,6L-18,-4L-8,8L4,-6L14,6L26,-4L33,4" stroke="${c.a}" stroke-width="3" fill="none"/><path d="M-16,-26C-12,-36 -4,-38 0,-36" stroke="#fff" stroke-width="3" fill="none" opacity=".7"/>`,
+ coruja:c=>`<path d="M-26,40C-34,10 -30,-30 -18,-40L-12,-30L12,-30L18,-40C30,-30 34,10 26,40Z" fill="${c.d}"/><path d="M-20,40C-24,14 -18,0 0,0C18,0 24,14 20,40Z" fill="${c.a}" opacity=".55"/><circle cx="-10" cy="-16" r="9" fill="${c.l}"/><circle cx="10" cy="-16" r="9" fill="${c.l}"/><circle cx="-10" cy="-16" r="4" fill="${c.d}"/><circle cx="10" cy="-16" r="4" fill="${c.d}"/><path d="M-3,-8L0,-2L3,-8Z" fill="#ffb347"/>${[8,18,28].map(y=>`<path d="M-8,${y}l4,4l4,-4M2,${y}l4,4l4,-4" stroke="${c.l}" stroke-width="1.5" fill="none" opacity=".5"/>`).join('')}`,
+ tartaruga:c=>`<path d="M-44,30C-44,-10 44,-10 44,30Z" fill="${c.a}"/><path d="M-30,30L-24,6L0,-4L24,6L30,30M-12,30L-8,10L8,10L12,30M-24,6L-8,10M24,6L8,10M0,-4L0,10" stroke="${c.d}" stroke-width="2" fill="none" opacity=".45"/><path d="M42,22C56,14 64,22 58,30L44,30Z" fill="${c.l}"/><circle cx="54" cy="22" r="1.8" fill="${c.d}"/><rect x="-36" y="28" width="12" height="14" rx="5" fill="${c.l}"/><rect x="22" y="28" width="12" height="14" rx="5" fill="${c.l}"/><path d="M-6,-6L-4,-32L4,-32L6,-6Z" fill="${c.d}"/><circle cx="0" cy="-40" r="14" fill="#3c7a4a"/><rect x="-10" y="-18" width="12" height="10" fill="${c.l}"/><path d="M-12,-18L-4,-26L4,-18Z" fill="${c.d}"/>`,
+ raposa:c=>`<path d="M-20,46C-30,20 -22,-4 -10,-10L-16,-36L-2,-20L2,-20L16,-36L10,-10C22,-4 30,20 20,46Z" fill="${c.a}"/><path d="M-10,-10C-4,6 4,6 10,-10C6,-2 -6,-2 -10,-10Z" fill="${c.l}"/><path d="M-12,20C-6,40 6,40 12,20C8,44 -8,44 -12,20Z" fill="${c.l}" opacity=".8"/><circle cx="-6" cy="-12" r="2" fill="${c.d}"/><circle cx="6" cy="-12" r="2" fill="${c.d}"/><path d="M20,40C46,44 54,18 40,4C44,22 34,32 20,32Z" fill="${c.a}"/><path d="M42,8C48,16 48,24 44,28" stroke="${c.l}" stroke-width="5" fill="none" stroke-linecap="round"/>`,
+ cervo:c=>`<path d="M-30,0C-30,-10 20,-12 26,-4L30,-26L38,-26L36,0L34,40L28,40L26,10L-18,10L-20,40L-26,40Z" fill="${c.d}"/><circle cx="34" cy="-30" r="7" fill="${c.d}"/><path d="M32,-36C28,-50 20,-52 14,-60M28,-46L20,-44M36,-36C40,-50 48,-52 54,-60M40,-46L48,-44" stroke="${c.d}" stroke-width="3" fill="none" stroke-linecap="round"/>${[[-10,-4],[4,-6],[-18,2]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="2" fill="${c.l}" opacity=".6"/>`).join('')}`,
+ polvo:c=>`<path d="M-26,-6C-26,-50 26,-50 26,-6Z" fill="${c.a}"/>${[-22,-12,-2,8,18].map((x,i)=>`<path d="M${x},-8C${x-10+i*4},12 ${x+14},24 ${x-4+i*3},44" stroke="${c.a}" stroke-width="7" fill="none" stroke-linecap="round"/>`).join('')}<circle cx="-9" cy="-20" r="5" fill="${c.l}"/><circle cx="9" cy="-20" r="5" fill="${c.l}"/><circle cx="-9" cy="-20" r="2.2" fill="${c.d}"/><circle cx="9" cy="-20" r="2.2" fill="${c.d}"/>`,
+ ponte:c=>`<path d="M-60,10C-30,-30 30,-30 60,10L60,22L48,22C40,-2 -40,-2 -48,22L-60,22Z" fill="${c.l}"/><path d="M-50,-2L-50,-16M-30,-14L-30,-28M-10,-20L-10,-34M10,-20L10,-34M30,-14L30,-28M50,-2L50,-16" stroke="${c.l}" stroke-width="2.5"/><path d="M-54,-14C-30,-34 30,-34 54,-14" stroke="${c.l}" stroke-width="2.5" fill="none"/>`,
+ trem:c=>`<rect x="-56" y="-10" width="34" height="24" rx="3" fill="${c.a}"/><rect x="-18" y="-10" width="34" height="24" rx="3" fill="${c.a}"/><path d="M20,14L20,-10L40,-10L40,-24L50,-24L50,-10L56,-10C60,-10 62,0 62,14Z" fill="${c.d}"/>${[-50,-38,-12,0].map(x=>`<rect x="${x}" y="-5" width="8" height="8" fill="#ffd56b"/>`).join('')}${[-48,-30,-10,8,28,50].map(x=>`<circle cx="${x}" cy="16" r="5" fill="${c.d}"/>`).join('')}<path d="M46,-28C40,-40 52,-44 46,-56" stroke="${c.l}" stroke-width="6" fill="none" opacity=".5" stroke-linecap="round"/>`,
+ balanco:c=>`<path d="M-50,-60L50,-60" stroke="${c.d}" stroke-width="6" stroke-linecap="round"/><path d="M-20,-60L-24,30M20,-60L24,30" stroke="${c.l}" stroke-width="2"/><rect x="-30" y="28" width="60" height="7" rx="3" fill="${c.a}"/>`,
+ envelope:c=>`<rect x="-40" y="-26" width="80" height="52" rx="3" fill="${c.l}"/><path d="M-40,-26L0,6L40,-26" stroke="${c.d}" stroke-width="2" fill="none" opacity=".4"/><circle cx="0" cy="6" r="8" fill="${c.a}"/><path d="M-4,4C-4,0 0,0 0,4C0,0 4,0 4,4C4,8 0,10 0,12C0,10 -4,8 -4,4Z" fill="${c.l}"/>`
+};
+const MK = Object.keys(M);
+const TINY = ['passaro','estrela','peixe','aviao','pena','nuvem','envelope'];
+// onde fica a "base" de cada motivo (para apoiar no chão); motivos ausentes flutuam
+const BASE = {porta:60,casa:38,arvore:50,escada:70,degraus:50,relogio:44,barco:22,farol:60,cogumelo:46,xicara:41,livro:30,coroa:28,gato:50,caracol:30,montanha:50,ampulheta:50,garrafa:46,gaiola:49,flor:60,torre:60,cadeira:50,vela:51,concha:40,espelho:58,mao:50,ovo:48,coruja:40,tartaruga:42,raposa:46,cervo:40,polvo:44,ponte:22,trem:21};
+// pequenos personagens (pés em y=0, cerca de 60 de altura)
+const body = (c,arms='') => `<circle cx="0" cy="-52" r="7" fill="${c.d}"/><path d="M-8,-44L8,-44L12,-12L-12,-12Z" fill="${c.d}"/><path d="M-8,-44L8,-44L9,-36L-9,-36Z" fill="${c.a}"/><rect x="-7" y="-13" width="5" height="13" fill="${c.d}"/><rect x="2" y="-13" width="5" height="13" fill="${c.d}"/>${arms}`;
+const FIG = {
+ parado:c=>body(c,`<path d="M-9,-40L-12,-20M9,-40L12,-20" stroke="${c.d}" stroke-width="4" stroke-linecap="round"/>`),
+ bracos:c=>body(c,`<path d="M-8,-40L-18,-62M8,-40L18,-62" stroke="${c.d}" stroke-width="4" stroke-linecap="round"/>`),
+ apontando:c=>body(c,`<path d="M-9,-40L-12,-20M8,-40L26,-58" stroke="${c.d}" stroke-width="4" stroke-linecap="round"/>`),
+ guarda:c=>body(c,`<path d="M-9,-40L-12,-20M8,-40L12,-34L12,-76" stroke="${c.d}" stroke-width="3.5" stroke-linecap="round" fill="none"/><path d="M-12,-74C-10,-96 34,-96 36,-74C30,-78 26,-78 24,-74C20,-78 16,-78 12,-74C8,-78 4,-78 0,-74C-4,-78 -8,-78 -12,-74Z" fill="${c.a}"/>`),
+ balao:c=>body(c,`<path d="M-9,-40L-12,-20M8,-40L14,-30" stroke="${c.d}" stroke-width="4" stroke-linecap="round"/><path d="M14,-30C20,-60 10,-80 22,-100" stroke="${c.d}" stroke-width="1.2" fill="none"/><ellipse cx="22" cy="-110" rx="9" ry="11" fill="${c.a}"/>`),
+ lanterna:c=>body(c,`<circle cx="16" cy="-24" r="16" fill="#ffe08a" opacity=".3"/><path d="M-9,-40L-12,-20M8,-40L16,-32" stroke="${c.d}" stroke-width="4" stroke-linecap="round"/><rect x="12" y="-30" width="8" height="10" rx="2" fill="#ffd56b"/>`),
+ sentado:c=>`<circle cx="0" cy="-38" r="7" fill="${c.d}"/><path d="M-8,-30L8,-30L10,-4L-10,-4Z" fill="${c.d}"/><path d="M-8,-30L8,-30L9,-23L-9,-23Z" fill="${c.a}"/><path d="M4,-6L26,-6L28,0L24,0" stroke="${c.d}" stroke-width="5" fill="none" stroke-linejoin="round"/><path d="M8,-26L20,-12" stroke="${c.d}" stroke-width="4" stroke-linecap="round"/>`
+};
+const FK = Object.keys(FIG);
+const WHITE = {s1:'#fff',s2:'#fff',s3:'#fff',gr:'#fff',a:'#fff',l:'#fff',d:'#fff'};
+const MORDER = shuffle(MK.map((_,i)=>i),'devaneio-motivos');
+// cartas 96 a 149: elementos novos, guardados à parte para as 96 primeiras não mudarem
+const N = {
+ foguete:c=>`<path d="M0,-56C16,-40 18,-10 14,20L-14,20C-18,-10 -16,-40 0,-56Z" fill="${c.l}"/><circle cy="-16" r="8" fill="${c.a}"/><circle cy="-16" r="4.5" fill="${c.s1}"/><path d="M-14,4L-28,26L-12,20ZM14,4L28,26L12,20Z" fill="${c.a}"/><path d="M-8,20L8,20L0,46Z" fill="#ffb347"/><path d="M-4,20L4,20L0,34Z" fill="#fff2b3"/>`,
+ ancora:c=>`<circle cy="-40" r="8" fill="none" stroke="${c.l}" stroke-width="5"/><rect x="-3.5" y="-32" width="7" height="70" fill="${c.l}"/><rect x="-20" y="-22" width="40" height="6" rx="3" fill="${c.l}"/><path d="M-36,14C-34,40 -10,46 0,40C10,46 34,40 36,14" stroke="${c.l}" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M-42,18L-36,6L-28,18ZM42,18L36,6L28,18Z" fill="${c.l}"/>`,
+ bicicleta:c=>`<circle cx="-28" cy="12" r="18" fill="none" stroke="${c.d}" stroke-width="3.5"/><circle cx="28" cy="12" r="18" fill="none" stroke="${c.d}" stroke-width="3.5"/><path d="M-28,12L-6,-12L22,-12L28,12M-6,-12L4,12L22,-12M4,12L-28,12M22,-12L20,-24L30,-26M-8,-18L2,-18" stroke="${c.a}" stroke-width="3.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><rect x="-12" y="-22" width="12" height="4" rx="2" fill="${c.d}"/>`,
+ moinho:c=>`<path d="M-16,60L-10,-10L10,-10L16,60Z" fill="${c.l}"/><path d="M-12,-10L0,-24L12,-10Z" fill="${c.a}"/><rect x="-5" y="40" width="10" height="20" rx="5" fill="${c.d}"/>${[20,110,200,290].map(a=>`<g transform="translate(0 -14) rotate(${a})"><rect x="-1.5" y="-50" width="3" height="50" fill="${c.d}"/><rect x="1.5" y="-48" width="12" height="36" fill="${c.l}" opacity=".85" stroke="${c.d}" stroke-width="1"/></g>`).join('')}<circle cy="-14" r="4" fill="${c.d}"/>`,
+ tenda:c=>`<path d="M-44,40L0,-36L44,40Z" fill="${c.l}"/>${[-30,-10,10,30].map((x,i)=>`<path d="M0,-36L${x-6},40L${x+4},40Z" fill="${c.a}" opacity="${i%2?.9:0}"/>`).join('')}<path d="M0,-36L0,-54" stroke="${c.d}" stroke-width="2"/><path d="M0,-54L14,-49L0,-44Z" fill="${c.a}"/><path d="M-10,40L0,8L10,40Z" fill="${c.d}"/>`,
+ sino:c=>`<path d="M0,-50L0,-40" stroke="${c.d}" stroke-width="3"/><path d="M-30,24C-30,-4 -24,-40 0,-40C24,-40 30,-4 30,24L36,30L-36,30Z" fill="${c.a}"/><circle cy="36" r="7" fill="${c.a}"/><path d="M-16,-26C-20,-10 -20,6 -18,18" stroke="${c.l}" stroke-width="4" fill="none" opacity=".45" stroke-linecap="round"/>`,
+ regador:c=>`<path d="M-30,-10L22,-10L26,30L-26,30Z" fill="${c.a}"/><path d="M-26,-10C-26,-34 18,-34 18,-10" stroke="${c.a}" stroke-width="5" fill="none"/><path d="M22,0L50,-26" stroke="${c.a}" stroke-width="7" stroke-linecap="round"/><path d="M44,-34L58,-20L52,-16L40,-28Z" fill="${c.d}"/>${[[60,-10],[64,0],[56,4],[68,8]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="2" fill="${c.l}"/>`).join('')}`,
+ cacto:c=>`<path d="M-10,50L-10,-34C-10,-48 10,-48 10,-34L10,50Z" fill="#3c8d5a"/><path d="M-10,6L-24,6C-32,6 -32,-2 -32,-10L-32,-22C-32,-30 -22,-30 -22,-22L-22,-4L-10,-4Z M10,16L24,16C32,16 32,8 32,0L32,-10C32,-18 22,-18 22,-10L22,6L10,6Z" fill="#3c8d5a"/><circle cy="-48" r="6" fill="${c.a}"/><path d="M-4,-30L-4,40M4,-30L4,40" stroke="#fff" stroke-width="1" opacity=".3"/>`,
+ vulcao:c=>`<path d="M-60,50L-14,-24L14,-24L60,50Z" fill="${c.d}"/><path d="M-14,-24L-8,-12L0,-20L8,-10L14,-24Z" fill="#ff7a3c"/><path d="M-6,-28C-20,-40 -4,-54 -14,-66M6,-28C18,-44 4,-52 14,-68" stroke="${c.l}" stroke-width="8" fill="none" opacity=".35" stroke-linecap="round"/><path d="M-4,-12L-10,10L-2,4L-6,24" stroke="#ff7a3c" stroke-width="3" fill="none"/>`,
+ borboleta:c=>`<path d="M0,-4C-10,-40 -48,-40 -40,-8C-34,10 -10,6 0,-4ZM0,-4C10,-40 48,-40 40,-8C34,10 10,6 0,-4Z" fill="${c.a}"/><path d="M0,0C-8,18 -36,30 -30,8C-26,-2 -8,-2 0,0ZM0,0C8,18 36,30 30,8C26,-2 8,-2 0,0Z" fill="${c.a}" opacity=".75"/><circle cx="-24" cy="-16" r="6" fill="${c.l}"/><circle cx="24" cy="-16" r="6" fill="${c.l}"/><rect x="-2.5" y="-16" width="5" height="30" rx="2.5" fill="${c.d}"/><path d="M-1,-16C-4,-26 -8,-28 -12,-30M1,-16C4,-26 8,-28 12,-30" stroke="${c.d}" stroke-width="1.5" fill="none"/>`,
+ cartola:c=>`<rect x="-24" y="-30" width="48" height="52" fill="${c.d}"/><rect x="-24" y="8" width="48" height="8" fill="${c.a}"/><ellipse cy="24" rx="40" ry="8" fill="${c.d}"/><ellipse cy="-30" rx="24" ry="5" fill="${c.d}"/><path d="M-6,-34C-12,-50 -4,-62 4,-54C8,-62 18,-52 10,-36" fill="${c.l}"/><circle cx="-2" cy="-48" r="1.5" fill="${c.d}"/>`,
+ piano:c=>`<path d="M-50,-20L30,-20C44,-20 50,-6 50,4L50,20L-50,20Z" fill="${c.d}"/><rect x="-50" y="4" width="70" height="12" fill="${c.l}"/>${[...Array(10)].map((_,i)=>`<rect x="${-46+i*7}" y="4" width="3.5" height="7" fill="${c.d}"/>`).join('')}<path d="M-46,20L-46,50M40,20L40,50M-4,20L-4,50" stroke="${c.d}" stroke-width="4"/><path d="M-50,-20L10,-56" stroke="${c.d}" stroke-width="3"/>${[[-20,-40],[0,-50],[18,-36]].map(([x,y])=>`<path d="M${x},${y}l0,-12l7,3" stroke="${c.a}" stroke-width="2" fill="none"/><circle cx="${x-3}" cy="${y}" r="3.5" fill="${c.a}"/>`).join('')}`
+};
+const NK = Object.keys(N);
+Object.assign(BASE,{foguete:46,bicicleta:30,moinho:60,tenda:40,regador:30,cacto:50,vulcao:50,cartola:32,piano:50});
+Object.assign(M,N);
+// cartas 150 a 249: mais elementos novos, também à parte para não mudar as anteriores
+const N2 = {
+ bule:c=>`<path d="M-30,30C-40,0 -30,-24 0,-24C30,-24 40,0 30,30Z" fill="${c.a}"/><path d="M30,6C42,4 52,-14 56,-26L50,-26C46,-16 40,-8 32,-4Z" fill="${c.a}"/><path d="M-30,-6C-48,-8 -48,22 -30,20" stroke="${c.a}" stroke-width="6" fill="none"/><ellipse cy="-24" rx="18" ry="5" fill="${c.d}" opacity=".5"/><circle cy="-32" r="5" fill="${c.a}"/><path d="M-20,8C-10,14 10,14 20,8" stroke="${c.l}" stroke-width="3" fill="none" opacity=".6"/><path d="M58,-32C52,-44 64,-48 58,-60" stroke="${c.l}" stroke-width="3" fill="none" opacity=".6"/>`,
+ maca:c=>`<path d="M0,-22C-18,-36 -44,-24 -40,6C-36,34 -14,44 0,36C14,44 36,34 40,6C44,-24 18,-36 0,-22Z" fill="${c.a}"/><path d="M0,-22L4,-42" stroke="${c.d}" stroke-width="4" stroke-linecap="round"/><path d="M4,-36C14,-48 30,-44 28,-36C20,-30 10,-32 4,-36Z" fill="#3c8d5a"/><ellipse cx="-20" cy="-6" rx="6" ry="10" fill="${c.l}" opacity=".35"/><circle cx="18" cy="8" r="5" fill="${c.d}"/><path d="M20,8C30,4 34,12 30,18" stroke="#ffb3a0" stroke-width="4" fill="none" stroke-linecap="round"/>`,
+ dado:c=>`<path d="M-30,-14L0,-30L30,-14L30,22L0,38L-30,22Z" fill="${c.l}"/><path d="M-30,-14L0,2L30,-14M0,2L0,38" stroke="${c.d}" stroke-width="1.5" fill="none" opacity=".3"/><path d="M0,2L30,-14L30,22L0,38Z" fill="${c.d}" opacity=".12"/><ellipse cx="0" cy="-14" rx="4" ry="2.5" fill="${c.a}"/><circle cx="-20" cy="2" r="3" fill="${c.a}"/><circle cx="-10" cy="20" r="3" fill="${c.a}"/><circle cx="10" cy="4" r="3" fill="${c.a}"/><circle cx="20" cy="18" r="3" fill="${c.a}"/><circle cx="15" cy="11" r="3" fill="${c.a}"/>`,
+ luneta:c=>`<path d="M0,0L-24,50M0,0L24,50M0,0L0,50" stroke="${c.d}" stroke-width="3.5"/><g transform="rotate(-32)"><rect x="-40" y="-10" width="56" height="20" rx="4" fill="${c.a}"/><rect x="14" y="-13" width="20" height="26" rx="3" fill="${c.d}"/><rect x="-50" y="-6" width="12" height="12" rx="2" fill="${c.d}"/><rect x="-30" y="-10" width="5" height="20" fill="${c.l}" opacity=".5"/></g>`,
+ telefone:c=>`<path d="M-34,30L-26,-4L26,-4L34,30Z" fill="${c.a}"/><circle cy="12" r="11" fill="${c.l}"/>${[...Array(8)].map((_,i)=>`<circle cx="${(8*Math.cos(i*0.785)).toFixed(1)}" cy="${(12+8*Math.sin(i*0.785)).toFixed(1)}" r="1.8" fill="${c.d}"/>`).join('')}<path d="M-38,-12C-38,-26 38,-26 38,-12L28,-8C28,-14 -28,-14 -28,-8Z" fill="${c.d}"/><path d="M34,24C50,24 48,44 30,44C10,44 0,50 -6,58" stroke="${c.d}" stroke-width="2" fill="none"/>`,
+ gota:c=>`<path d="M0,-50C12,-28 32,-6 32,14C32,34 18,46 0,46C-18,46 -32,34 -32,14C-32,-6 -12,-28 0,-50Z" fill="${c.a}" opacity=".85"/><path d="M-14,4C-16,18 -10,28 0,32" stroke="${c.l}" stroke-width="4" fill="none" opacity=".7" stroke-linecap="round"/><path d="M-26,30C-10,22 12,38 28,26C24,40 12,46 0,46C-14,46 -22,40 -26,30Z" fill="${c.d}" opacity=".4"/><path d="M-10,34L10,34L6,28L0,32L-6,28Z" fill="${c.l}" opacity=".8"/>`,
+ cadeado:c=>`<path d="M-20,-6L-20,-26C-20,-52 20,-52 20,-26L20,-6" stroke="${c.l}" stroke-width="8" fill="none"/><rect x="-32" y="-8" width="64" height="52" rx="8" fill="${c.a}"/><circle cy="12" r="7" fill="${c.d}"/><path d="M-4,14L4,14L6,30L-6,30Z" fill="${c.d}"/><path d="M-26,-2L-26,38" stroke="${c.l}" stroke-width="3" opacity=".4"/>`,
+ broto:c=>`<path d="M-26,8L26,8L20,40L-20,40Z" fill="${c.a}"/><rect x="-30" y="2" width="60" height="10" rx="3" fill="${c.a}"/><path d="M0,4C0,-14 2,-30 0,-44" stroke="#3c8d5a" stroke-width="4" fill="none"/><path d="M0,-24C-6,-40 -30,-42 -32,-30C-22,-20 -8,-20 0,-24Z M0,-36C6,-52 28,-56 32,-44C22,-34 8,-32 0,-36Z" fill="#5fae6e"/><circle cx="0" cy="-46" r="5" fill="#ffd56b"/>`,
+ lampada:c=>`<circle cy="-14" r="44" fill="#ffe08a" opacity=".18"/><path d="M0,-50C24,-50 34,-30 30,-14C26,0 14,6 12,20L-12,20C-14,6 -26,0 -30,-14C-34,-30 -24,-50 0,-50Z" fill="#fff2b3"/><path d="M-8,18L-6,-8L0,-2L6,-8L8,18" stroke="#ff9f43" stroke-width="2" fill="none"/><rect x="-13" y="20" width="26" height="6" rx="2" fill="${c.d}"/><rect x="-11" y="27" width="22" height="5" rx="2" fill="${c.d}"/><rect x="-7" y="33" width="14" height="6" rx="3" fill="${c.d}"/>`,
+ pinguim:c=>`<path d="M-24,40C-32,0 -24,-44 0,-44C24,-44 32,0 24,40Z" fill="${c.d}"/><path d="M-16,40C-22,8 -16,-26 0,-26C16,-26 22,8 16,40Z" fill="${c.l}"/><circle cx="-7" cy="-30" r="3" fill="${c.l}"/><circle cx="7" cy="-30" r="3" fill="${c.l}"/><path d="M-6,-22L6,-22L0,-14Z" fill="#ffb347"/><path d="M-24,0C-34,10 -36,22 -30,26M24,0C34,10 36,22 30,26" stroke="${c.d}" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M-14,40L-4,40M4,40L14,40" stroke="#ffb347" stroke-width="5" stroke-linecap="round"/><path d="M-20,-40L20,-40L16,-34L-16,-34Z" fill="${c.a}"/>`,
+ folha:c=>`<path d="M-40,40C-50,-10 -10,-50 44,-46C46,6 10,46 -40,40Z" fill="#5fae6e"/><path d="M-40,40L40,-42" stroke="#2f6e3e" stroke-width="3"/>${[-20,-4,12,26].map((x,i)=>`<path d="M${x},${-x+2}L${x-18+i*2},${-x-16}M${x},${-x+2}L${x+16},${-x+18-i*2}" stroke="#2f6e3e" stroke-width="1.6" opacity=".7"/>`).join('')}<circle cx="16" cy="-8" r="4" fill="${c.l}" opacity=".7"/>`,
+ mala:c=>`<rect x="-40" y="-16" width="80" height="54" rx="6" fill="${c.a}"/><path d="M-12,-16L-12,-28L12,-28L12,-16" stroke="${c.d}" stroke-width="5" fill="none"/><rect x="-40" y="4" width="80" height="6" fill="${c.d}" opacity=".35"/><rect x="-24" y="-16" width="6" height="54" fill="${c.l}" opacity=".5"/><rect x="18" y="-16" width="6" height="54" fill="${c.l}" opacity=".5"/><circle cx="-6" cy="24" r="7" fill="${c.l}" opacity=".8"/><rect x="2" y="16" width="20" height="12" rx="2" fill="${c.l}" opacity=".8" transform="rotate(8)"/>`,
+ rei:c=>`<path d="M-26,50L26,50L22,40L-22,40Z" fill="${c.d}"/><path d="M-18,40C-14,20 -12,0 -14,-10L14,-10C12,0 14,20 18,40Z" fill="${c.l}"/><ellipse cy="-12" rx="20" ry="6" fill="${c.d}"/><path d="M-12,-16C-14,-32 14,-32 12,-16Z" fill="${c.l}"/><path d="M-3,-30L3,-30L3,-38L9,-38L9,-44L3,-44L3,-50L-3,-50L-3,-44L-9,-44L-9,-38L-3,-38Z" fill="${c.a}"/>`,
+ ovelha:c=>`${[[-20,-6],[-6,-14],[10,-12],[22,-2],[14,10],[-4,12],[-20,8]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="14" fill="${c.l}"/>`).join('')}<ellipse cx="-34" cy="-8" rx="10" ry="12" fill="${c.d}"/><circle cx="-36" cy="-10" r="2" fill="${c.l}"/><path d="M-14,18L-14,34M-4,18L-4,34M8,18L8,34M18,16L18,32" stroke="${c.d}" stroke-width="4" stroke-linecap="round"/>`,
+ iglu:c=>`<path d="M-44,30C-44,-30 44,-30 44,30Z" fill="${c.l}"/><path d="M-40,10L40,10M-32,-8L32,-8M-18,-20L18,-20M-20,10L-22,-8M14,10L16,-8M0,-8L0,-20M-26,30L-26,10M26,30L26,10" stroke="${c.d}" stroke-width="1.5" opacity=".25"/><path d="M-14,30C-14,6 14,6 14,30Z" fill="${c.d}"/><path d="M-8,30C-8,16 8,16 8,30Z" fill="#ffd56b" opacity=".85"/>`,
+ oculos:c=>`<circle cx="-22" r="18" fill="${c.s1}" stroke="${c.d}" stroke-width="5"/><circle cx="22" r="18" fill="${c.s1}" stroke="${c.d}" stroke-width="5"/><path d="M-4,-2C-2,-8 2,-8 4,-2M-40,-4L-54,-10M40,-4L54,-10" stroke="${c.d}" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="-22" cy="2" r="6" fill="${c.a}"/><circle cx="22" cy="2" r="6" fill="${c.a}"/><path d="M-30,-8L-24,-12M14,-8L20,-12" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".8"/>`,
+ globo:c=>`<path d="M-30,46L30,46" stroke="${c.d}" stroke-width="6" stroke-linecap="round"/><path d="M0,46L0,36" stroke="${c.d}" stroke-width="5"/><path d="M-30,-20A38,38 0 0,0 22,30" stroke="${c.d}" stroke-width="4" fill="none"/><circle cx="0" cy="-2" r="30" fill="${c.a}"/><path d="M-20,-18C-10,-22 -4,-12 -12,-6C-18,0 -6,8 -14,14M6,-24C14,-20 20,-10 12,-4C6,2 18,10 22,6" stroke="#3c8d5a" stroke-width="7" fill="none" stroke-linecap="round"/><ellipse cx="-10" cy="-16" rx="6" ry="4" fill="${c.l}" opacity=".35"/>`,
+ arcoiris:c=>`${['#ff6b6b','#ffb347','#ffe066','#7ed492','#5ab0ff','#9b7dff'].map((k,i)=>`<path d="M${-60+i*7},40A${60-i*7},${60-i*7} 0 0,1 ${60-i*7},40" stroke="${k}" stroke-width="7" fill="none"/>`).join('')}<g transform="translate(-52 40) scale(.4)">${M.nuvem(c)}</g><g transform="translate(52 40) scale(.4)">${M.nuvem(c)}</g>`,
+ submarino:c=>`<ellipse rx="50" ry="20" fill="${c.a}"/><rect x="-14" y="-34" width="26" height="18" rx="5" fill="${c.a}"/><path d="M0,-34L0,-48L10,-48" stroke="${c.d}" stroke-width="3" fill="none"/>${[-26,-8,10].map(x=>`<circle cx="${x}" cy="0" r="6" fill="${c.l}" stroke="${c.d}" stroke-width="2"/>`).join('')}<path d="M48,-10L60,-18L60,18L48,10Z" fill="${c.d}"/><circle cx="-30" cy="-30" r="3" fill="${c.l}" opacity=".6"/><circle cx="-36" cy="-42" r="2" fill="${c.l}" opacity=".6"/>`,
+ presente:c=>`<rect x="-34" y="-8" width="68" height="46" fill="${c.a}"/><rect x="-38" y="-20" width="76" height="14" fill="${c.a}"/><rect x="-6" y="-20" width="12" height="58" fill="${c.l}"/><path d="M0,-20C-10,-40 -34,-36 -24,-24C-18,-18 -8,-20 0,-20C8,-20 18,-18 24,-24C34,-36 10,-40 0,-20Z" fill="${c.l}"/><path d="M-6,-24C0,-36 -2,-50 8,-60" stroke="#ffd56b" stroke-width="2" fill="none"/><circle cx="8" cy="-62" r="4" fill="#ffd56b"/>`
+};
+const N2K = Object.keys(N2);
+Object.assign(BASE,{bule:30,maca:40,dado:38,luneta:50,telefone:30,broto:40,pinguim:44,mala:38,rei:50,ovelha:34,iglu:30,globo:46,presente:38});
+Object.assign(M,N2);
+const FIG2 = {
+ lendo:c=>`<circle cx="0" cy="-38" r="7" fill="${c.d}"/><path d="M-8,-30L8,-30L10,-4L-10,-4Z" fill="${c.d}"/><path d="M4,-6L26,-6L28,0L24,0" stroke="${c.d}" stroke-width="5" fill="none" stroke-linejoin="round"/><path d="M8,-24L22,-22L14,-12L6,-14Z" fill="${c.a}"/><path d="M14,-23L14,-13" stroke="${c.d}" stroke-width="1"/>`,
+ dupla:c=>`<g transform="translate(-10 0)">${body(c)}</g><g transform="translate(12 4) scale(.75)">${body({...c,a:c.l})}</g><path d="M-2,-26L8,-22" stroke="${c.d}" stroke-width="4" stroke-linecap="round"/>`,
+ cachorro:c=>`${body(c,`<path d="M-9,-40L-12,-20M9,-40L14,-24L24,-14" stroke="${c.d}" stroke-width="3.5" fill="none" stroke-linecap="round"/>`)}<path d="M22,-2L40,-2C44,-2 44,-12 40,-12L24,-12C22,-12 20,-6 22,-2Z" fill="${c.d}"/><circle cx="42" cy="-16" r="6" fill="${c.d}"/><path d="M26,-2L26,4M38,-2L38,4" stroke="${c.d}" stroke-width="3"/><path d="M22,-10L16,-18" stroke="${c.d}" stroke-width="2.5" stroke-linecap="round"/>`
+};
+let svgUid = 0;
+function cardArt(id){
+ id = Number(id);
+ if(!Number.isInteger(id)||id<0||id>=DECK) return '<svg viewBox="0 0 200 300"><rect width="200" height="300" fill="#444"/></svg>';
+ const r = rng('devaneio-carta-'+id), u = 'c'+(++svgUid);
+ const P = PAL[(id*7+Math.floor(id/16)*3)%PAL.length];
+ const pick = a => a[Math.floor(r()*a.length)], f = (v,d=0) => v.toFixed(d);
+ let main, sec;
+ if(id<96){ main = MK[MORDER[id%MK.length]]; sec = MK[MORDER[(id*17+11)%MK.length]]; if(sec===main) sec = MK[MORDER[(id*17+12)%MK.length]]; }
+ else if(id<150) { const j=id-96, ALL=MK.concat(NK); main = j<2*NK.length ? NK[j%NK.length] : MK[MORDER[(j*7+3)%MK.length]]; sec = ALL[(j*31+17)%ALL.length]; if(sec===main) sec = ALL[(j*31+18)%ALL.length]; }
+ else { const j=id-150, ALL=MK.concat(NK,N2K); main = j<2*N2K.length ? N2K[j%N2K.length] : ALL[(j*13+7)%ALL.length]; sec = ALL[(j*31+5)%ALL.length]; if(sec===main) sec = ALL[(j*31+6)%ALL.length]; }
+ const ground = pick(['mar','colinas','plano','nada','dunas','xadrez','agua','colinas','mar']);
+ const water = ground==='mar'||ground==='agua';
+ const gy = ground==='nada' ? 250 : 198+r()*30;
+ let s = `<svg viewBox="0 0 200 300" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
+<linearGradient id="${u}s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${P.s1}"/><stop offset=".55" stop-color="${P.s3}"/><stop offset="1" stop-color="${P.s2}"/></linearGradient>
+<radialGradient id="${u}h"><stop offset="0" stop-color="${P.glow}" stop-opacity=".85"/><stop offset=".35" stop-color="${P.glow}" stop-opacity=".25"/><stop offset="1" stop-color="${P.glow}" stop-opacity="0"/></radialGradient>
+<linearGradient id="${u}z" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${P.s2}" stop-opacity="0"/><stop offset="1" stop-color="${P.s2}" stop-opacity=".7"/></linearGradient>
+<linearGradient id="${u}g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${P.gr}"/><stop offset="1" stop-color="${P.d}"/></linearGradient>
+<linearGradient id="${u}l" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".38"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".32"/></linearGradient>
+<clipPath id="${u}w"><rect y="${f(gy)}" width="200" height="${f(300-gy)}"/></clipPath></defs>`;
+ s += `<rect width="200" height="300" fill="url(#${u}s)"/>`;
+ // astro com halo
+ const hasAstro = main!=='sol'&&main!=='lua'&&sec!=='sol'&&sec!=='lua' && r()<.8;
+ if(hasAstro){ const ax=25+r()*150, ay=35+r()*90, ar=10+r()*14;
+  s += `<circle cx="${f(ax)}" cy="${f(ay)}" r="${f(ar*4.5)}" fill="url(#${u}h)"/><circle cx="${f(ax)}" cy="${f(ay)}" r="${f(ar)}" fill="${P.night?P.l:P.glow}" opacity=".95"/>`;
+  if(P.night && r()<.6) s += `<circle cx="${f(ax+ar*.45)}" cy="${f(ay-ar*.25)}" r="${f(ar*.85)}" fill="${P.s1}" opacity=".9"/>`; }
+ if(P.night) for(let i=0;i<34;i++) s += `<circle cx="${f(r()*200,1)}" cy="${f(r()*(gy-30),1)}" r="${f(r()*1.3+.3,2)}" fill="#fff" opacity="${f(r()*.6+.25,2)}"/>`;
+ else for(let i=0;i<3;i++) s += `<g transform="translate(${f(r()*200)} ${f(30+r()*110)}) scale(${f(.3+r()*.45,2)})" opacity=".5">${M.nuvem(P)}</g>`;
+ // camadas distantes (perspectiva atmosférica)
+ if(ground!=='nada'){
+  const far = pick(['serra','morros','floresta','cidade']);
+  let d=`M0,${f(gy)}`;
+  if(far==='serra'){ let x=0; while(x<200){const w=20+r()*35; d+=` L${f(x+w/2)},${f(gy-25-r()*45)} L${f(x+w)},${f(gy-6-r()*10)}`; x+=w;} }
+  else if(far==='morros'){ let x=0; while(x<200){const w=40+r()*50; d+=` Q${f(x+w/2)},${f(gy-30-r()*35)} ${f(x+w)},${f(gy-4)}`; x+=w;} }
+  else if(far==='floresta'){ let x=0; while(x<200){const w=6+r()*8,h=14+r()*22; d+=` L${f(x+w/2)},${f(gy-h)} L${f(x+w)},${f(gy-4)}`; x+=w;} }
+  else { let x=0; while(x<200){const w=8+r()*14,h=10+r()*34; d+=` L${f(x)},${f(gy-h)} L${f(x+w)},${f(gy-h)}`; x+=w;} }
+  d+=` L200,${f(gy)} Z`;
+  s += `<path d="${d}" fill="${P.d}" opacity="${P.night?.55:.22}"/>`;
+  if(far==='cidade' && P.night) for(let i=0;i<10;i++) s += `<rect x="${f(r()*196)}" y="${f(gy-4-r()*26)}" width="2" height="2" fill="#ffd56b" opacity=".8"/>`;
+  s += `<rect y="${f(gy-70)}" width="200" height="70" fill="url(#${u}z)"/>`;
+ }
+ // segundo motivo
+ const sx = 35+r()*130, sy = 40+r()*65, ss = .32+r()*.26;
+ s += `<g transform="translate(${f(sx)} ${f(sy)}) rotate(${f(r()*40-20)}) scale(${f(ss,2)})">${M[sec](P)}</g>`;
+ // chão
+ const G = `url(#${u}g)`;
+ if(ground==='mar'){ s += `<path d="M0,${f(gy)}${[...Array(9)].map((_,i)=>` Q${i*25+12},${f(gy-6)} ${i*25+25},${f(gy)}`).join('')} L200,300L0,300Z" fill="${G}"/>`; for(let i=0;i<9;i++) s+=`<path d="M${f(r()*175)},${f(gy+14+r()*80)}q7,-4 14,0" stroke="${P.l}" stroke-width="1.6" fill="none" opacity=".35"/>`; }
+ else if(ground==='colinas') s += `<path d="M0,${f(gy)}C50,${f(gy-34)} 90,${f(gy+10)} 130,${f(gy-12)}S190,${f(gy-26)} 200,${f(gy-10)}L200,300L0,300Z" fill="${P.gr}" opacity=".75"/><path d="M0,${f(gy+28)}C60,${f(gy-2)} 120,${f(gy+38)} 200,${f(gy+12)}L200,300L0,300Z" fill="${G}"/>${[...Array(14)].map(()=>`<path d="M${f(r()*196)},${f(gy+36+r()*60)}l1.5,-5l1.5,5" stroke="${P.l}" stroke-width="1" fill="none" opacity=".3"/>`).join('')}`;
+ else if(ground==='plano') s += `<rect y="${f(gy)}" width="200" height="${f(300-gy)}" fill="${G}"/><rect y="${f(gy)}" width="200" height="2" fill="${P.l}" opacity=".3"/>`;
+ else if(ground==='dunas') s += `<path d="M0,${f(gy+8)}Q60,${f(gy-26)} 120,${f(gy+6)}T200,${f(gy)}L200,300L0,300Z" fill="${G}"/><path d="M0,${f(gy+48)}Q80,${f(gy+10)} 200,${f(gy+44)}L200,300L0,300Z" fill="${P.d}" opacity=".45"/>`;
+ else if(ground==='xadrez'){ s += `<rect y="${f(gy)}" width="200" height="${f(300-gy)}" fill="${G}"/>`; const rows=7, H=300-gy, ys=j=>gy+H*((j/rows)**1.5), X=(i,y)=>100+(i-.5)*34*(.3+.7*(y-gy)/H); for(let j=0;j<rows;j++){const y0=ys(j),y1=ys(j+1); for(let i=-5;i<=5;i++) if((i+j+20)%2) s+=`<path d="M${f(X(i,y0),1)},${f(y0,1)}L${f(X(i+1,y0),1)},${f(y0,1)}L${f(X(i+1,y1),1)},${f(y1,1)}L${f(X(i,y1),1)},${f(y1,1)}Z" fill="${P.l}" opacity=".2"/>`} }
+ else if(ground==='agua') s += `<rect y="${f(gy)}" width="200" height="${f(300-gy)}" fill="${G}" opacity=".92"/>${[...Array(8)].map((_,i)=>`<rect x="${f(10+r()*150)}" y="${f(gy+6+i*11)}" width="${f(18+r()*40)}" height="1.6" fill="${P.l}" opacity=".35"/>`).join('')}`;
+ else s += `${[...Array(5)].map((_,i)=>`<g transform="translate(${f(i*48+r()*14)} ${f(252+r()*30)}) scale(${f(.9+r()*.3,2)})" opacity=".9">${M.nuvem(P)}</g>`).join('')}`;
+ // motivo principal
+ const grounded = main in BASE;
+ const giant = r()<.28;
+ let ms = giant ? 1.55+r()*.3 : 1.0+r()*.35;
+ const withFig = r()<.7;
+ let mx = withFig ? (r()<.5 ? 74+r()*16 : 110+r()*16) : 80+r()*40;
+ let my = grounded ? gy+6-BASE[main]*ms : 115+r()*45;
+ if(my-58*ms<8) { ms = Math.max(.8,(my-8)/58); if(grounded) my = gy+6-BASE[main]*ms; }
+ const rot = grounded ? (r()<.12 ? r()*16-8 : r()*4-2) : (r()<.3 ? r()*50-25 : r()*14-7);
+ const mainSvg = M[main](P);
+ const tr = `translate(${f(mx)} ${f(my)}) rotate(${f(rot)}) scale(${f(ms,2)})`;
+ // sombra
+ if(ground!=='nada' && !water) s += `<ellipse cx="${f(mx)}" cy="${f(gy+5)}" rx="${f(34*ms)}" ry="${f(grounded?5:3.5)}" fill="#000" opacity="${grounded?.22:.12}"/>`;
+ // reflexo na água
+ if(water) s += `<g clip-path="url(#${u}w)" opacity=".22"><g transform="translate(0 ${f(2*gy+4)}) scale(1 -1)"><g transform="${tr}">${mainSvg}</g></g></g>`;
+ s += `<g transform="${tr}"><mask id="${u}m">${M[main](WHITE)}</mask>${mainSvg}<rect x="-70" y="-80" width="140" height="160" fill="url(#${u}l)" mask="url(#${u}m)"/></g>`;
+ // personagem
+ if(withFig){
+  const fk = pick(id>=150 ? FK.concat(Object.keys(FIG2)) : FK), fs = .38+r()*.14;
+  const side = mx<100 ? 1 : -1;
+  let fx = mx + side*(36*ms+14+r()*10); fx = Math.max(16,Math.min(184,fx));
+  const fy = ground==='nada' ? gy-2 : gy+6+r()*10;
+  const FP = {...P, d: P.night ? '#0b0712' : P.d};
+  if(water) s += `<ellipse cx="${f(fx)}" cy="${f(fy+1)}" rx="${f(14*fs*1.6)}" ry="2" fill="${P.l}" opacity=".35"/>`;
+  else if(ground!=='nada') s += `<ellipse cx="${f(fx)}" cy="${f(fy+1)}" rx="${f(12*fs*1.4)}" ry="2" fill="#000" opacity=".25"/>`;
+  s += `<g transform="translate(${f(fx)} ${f(fy)}) scale(${f(-side*fs,2)} ${f(fs,2)})">${(FIG[fk]||FIG2[fk])(FP)}</g>`;
+ }
+ // pequenos detalhes
+ const t = pick(TINY), tn = 2+Math.floor(r()*4);
+ for(let i=0;i<tn;i++) s += `<g transform="translate(${f(14+r()*172)} ${f(18+r()*(gy-60))}) rotate(${f(r()*50-25)}) scale(${f(.08+r()*.07,2)})" opacity=".85">${M[t](P)}</g>`;
+ s += `<rect width="200" height="300" fill="url(#vig)"/><rect width="200" height="300" filter="url(#grain)"/></svg>`;
+ return s;
+}
+function cardEl(id,{pick=false,sel=false,extra='',cls=''}={}){
+ return `<div class="card ${pick?'pick':''} ${sel?'sel':''} ${cls}" data-card="${Number(id)}" ${pick?'tabindex="0" role="button"':''} aria-label="Carta ${Number(id)+1}">${cardArt(id)}<button class="zoom" data-zoom="${Number(id)}" aria-label="Ampliar carta" title="Ampliar">⤢</button>${extra}</div>`;
+}
+
+/* ================= regras (funções puras) ================= */
+const WIN = 30, MIN_P = 3, MAX_P = 8;
+const handSize = n => n===3 ? 7 : 6;
+const perPlayer = n => n===3 ? 2 : 1;
+const tellerOf = s => s.order[s.st];
+const votersOf = s => s.order.filter(u=>u!==tellerOf(s));
+const COLORS = ['#ff7a59','#3fc1b0','#f5c451','#8e7dff','#ff5fa2','#5ab0ff','#9bd65a','#c9b8a6'];
+const CNAMES = ['Coral','Turquesa','Amarelo','Lilás','Rosa','Azul','Verde','Areia'];
+const validColor = c => Number.isInteger(c) && c>=0 && c<COLORS.length;
+function freeColor(taken){ for(let i=0;i<COLORS.length;i++) if(!taken.includes(i)) return i; return 0; }
+
+function startState(room, seats){
+ const sorted = seats.slice().sort((a,b)=>(a.at||0)-(b.at||0)||String(a.uid).localeCompare(String(b.uid))).slice(0,MAX_P);
+ const order = sorted.map(x=>x.uid), nicks={}, colors={}, scores={}, hands={};
+ const used=[];
+ sorted.forEach(x=>{nicks[x.uid]=String(x.nick||'Jogador').slice(0,20);scores[x.uid]=0; if(validColor(x.color)&&!used.includes(x.color)){colors[x.uid]=x.color;used.push(x.color)}});
+ sorted.forEach(x=>{ if(!(x.uid in colors)){ const c=freeColor(used); colors[x.uid]=c; used.push(c); } });
+ const deck = shuffle([...Array(DECK).keys()], room.seed+':'+room.game+':baralho');
+ const hs = handSize(order.length);
+ order.forEach(u=>{hands[u]=deck.splice(0,hs)});
+ return {code:room.code,host:room.host,seed:room.seed,game:room.game,settings:room.settings||{},created:room.created||0,
+  phase:'clue',order,nicks,colors,st:0,turn:1,deck,discard:[],hands,scores,clue:'',stCard:null,table:[],owners:{},votes:{},gains:{},result:''};
+}
+function giveClue(s, card, clue){
+ const st = tellerOf(s);
+ if(s.phase!=='clue' || !s.hands[st].includes(card)) return null;
+ const hands = {...s.hands, [st]: s.hands[st].filter(c=>c!==card)};
+ return {...s, phase:'submit', clue:String(clue).slice(0,120), stCard:card, hands};
+}
+function playValid(s, u, p){
+ const k = perPlayer(s.order.length);
+ return p && p.game===s.game && p.turn===s.turn && Array.isArray(p.cards) && p.cards.length===k &&
+  new Set(p.cards).size===k && p.cards.every(c=>s.hands[u]?.includes(c));
+}
+function voteValid(s, u, v){
+ return v && v.game===s.game && v.turn===s.turn && s.table.includes(v.card) && s.owners[v.card]!==u;
+}
+function buildTable(s, plays){
+ if(s.phase!=='submit') return null;
+ const st = tellerOf(s), voters = votersOf(s);
+ if(!voters.every(u=>playValid(s,u,plays[u]))) return null;
+ const cards=[s.stCard], owners={[s.stCard]:st}, hands={...s.hands};
+ voters.forEach(u=>{plays[u].cards.forEach(c=>{cards.push(c);owners[c]=u});hands[u]=hands[u].filter(c=>!plays[u].cards.includes(c))});
+ return {...s, phase:'vote', table:shuffle(cards, s.seed+':'+s.game+':mesa:'+s.turn), owners, hands};
+}
+function scoreRound(s, votesIn){
+ if(s.phase!=='vote') return null;
+ const st = tellerOf(s), voters = votersOf(s);
+ if(!voters.every(u=>voteValid(s,u,votesIn[u]))) return null;
+ const votes={}; voters.forEach(u=>votes[u]=votesIn[u].card);
+ const gains={}; s.order.forEach(u=>gains[u]=0);
+ const right = voters.filter(u=>votes[u]===s.stCard);
+ const allOrNone = right.length===0 || right.length===voters.length;
+ if(allOrNone) voters.forEach(u=>gains[u]+=2);
+ else { gains[st]+=3; right.forEach(u=>gains[u]+=3); }
+ voters.forEach(v=>{const o=s.owners[votes[v]]; if(o!==undefined && o!==st && o!==v && o in gains) gains[o]+=1});
+ const scores={...s.scores}; s.order.forEach(u=>scores[u]=(scores[u]||0)+gains[u]);
+ return {...s, phase:'reveal', votes, gains, scores, result: right.length===0?'none':right.length===voters.length?'all':'some'};
+}
+function nextRound(s){
+ if(s.phase!=='reveal') return null;
+ let discard = s.discard.concat(s.table);
+ if(s.order.some(u=>(s.scores[u]||0)>=WIN)) return {...s, phase:'over', discard, table:[]};
+ const n = s.order.length, hs = handSize(n), hands = {};
+ let deck = s.deck.slice();
+ for(let i=1;i<=n;i++){
+  const u = s.order[(s.st+i)%n]; const h = (s.hands[u]||[]).slice();
+  while(h.length<hs){
+   if(!deck.length){ if(!discard.length) break; deck = shuffle(discard, s.seed+':'+s.game+':re:'+s.turn+':'+i); discard=[]; }
+   h.push(deck.shift());
+  }
+  hands[u]=h;
+ }
+ return {...s, phase:'clue', st:(s.st+1)%n, turn:s.turn+1, deck, discard, hands, clue:'', stCard:null, table:[], owners:{}, votes:{}, gains:{}, result:''};
+}
+function removePlayer(s, uid){
+ const idx = s.order.indexOf(uid);
+ if(idx<0 || s.phase==='lobby' || s.phase==='over') return null;
+ const wasSt = tellerOf(s)===uid;
+ let hands = {...s.hands}, discard = s.discard.concat(hands[uid]||[]);
+ delete hands[uid];
+ const order = s.order.filter(u=>u!==uid);
+ let ns = {...s, order, hands, discard};
+ const n = order.length;
+ if(n<MIN_P) return {...ns, phase:'over', st:0};
+ if(wasSt && (ns.phase==='submit' || ns.phase==='vote')){
+  // narrador saiu no meio da rodada: as cartas voltam para os donos e a rodada recomeça com o próximo
+  if(ns.phase==='vote'){ ns.table.forEach(c=>{const o=ns.owners[c]; if(o!==uid && hands[o]) hands[o]=hands[o].concat([c]); else if(o!==uid) discard.push(c)}); }
+  if(ns.stCard!==null && !ns.table.includes(ns.stCard)) discard.push(ns.stCard);
+  return {...ns, hands, discard, phase:'clue', st:idx%n, turn:s.turn+1, clue:'', stCard:null, table:[], owners:{}, votes:{}, gains:{}, result:''};
+ }
+ let st = s.st;
+ if(idx<s.st) st = s.st-1;
+ else if(idx===s.st) st = ns.phase==='reveal' ? (idx-1+n)%n : idx%n;
+ return {...ns, st};
+}
+window.__rules = {startState,giveClue,buildTable,scoreRound,nextRound,removePlayer,playValid,voteValid,handSize,perPlayer}; window.__art=cardArt;
+
+/* ================= estado da página ================= */
+let db=null, userCap=null, me=null, canWrite=true;
+let code=null, room=null, seats={}, plays={}, votes={}, unsubs=[];
+let sel=[];           // cartas selecionadas
+let lastKey='';       // fase+rodada mostrada
+let busy=false;
+
+const nickEl=$('#nick'); nickEl.value = load('devaneio:nick')||'';
+nickEl.addEventListener('input',()=>store('devaneio:nick',nickEl.value.trim()));
+
+// leque decorativo na capa
+$('#fan').innerHTML = [17,42,63,88,5].map((id,i)=>`<div class="card" style="transform:rotate(${(i-2)*11}deg) translateX(${(i-2)*30}%);z-index:${i===2?5:i}">${cardArt(id)}</div>`).join('');
+
+function show(view){for(const v of ['home','lobby','game'])$('#'+v).classList.toggle('hidden',v!==view)}
+
+/* ================= conexão ================= */
+async function boot(hot){
+ show('home');
+ const note=$('#homeNote');
+ const timer=setTimeout(()=>{if(!db) note.textContent='Ainda conectando ao banco de dados do jogo…'},10000);
+ try{
+  const C = window.claude;
+  [db,userCap] = await Promise.all([C?.use?C.use('db'):null, C?.use?C.use('user'):null]);
+ }catch(e){db=null}
+ clearTimeout(timer);
+ if(!db){note.textContent='Para jogar online é preciso abrir esta página no claude.ai, com login. Sem isso não dá para criar nem entrar em salas.';$('#btnCreate').disabled=true;$('#btnJoin').disabled=true;return}
+ try{ me = userCap ? await userCap.id() : null; }catch(e){ me=null }
+ if(!me){ me = load('devaneio:anon') || ('anon-'+randId(10)); store('devaneio:anon',me); }
+ try{ const w = userCap ? await userCap.can('data.write') : null; if(w===false) canWrite=false; }catch(e){}
+ if(!canWrite){note.textContent='Você pode olhar, mas não jogar: peça a quem compartilhou esta página para te dar acesso de edição (Editor).';$('#btnCreate').disabled=true;$('#btnJoin').disabled=true}
+ else note.textContent='Pronto. Crie uma sala ou entre com o código que um amigo te passou.';
+ const fromHash = /^#[A-Za-z0-9]{4}$/.test(location.hash) ? location.hash.slice(1).toUpperCase() : null;
+ const mine = (hot&&hot.code) || load('devaneio:sala');
+ if(fromHash){
+  // chegou pelo QR code ou pelo link da sala: entra como jogador
+  $('#joinCode').value = fromHash;
+  if(nickEl.value.trim()) $('#btnJoin').click();
+  else { $('#homeErr').textContent = `Escreva seu apelido e clique em Entrar para ir à sala ${fromHash}.`; nickEl.focus(); }
+  return;
+ }
+ const saved = fromHash || mine;
+ if(saved && /^[A-Z0-9]{4}$/.test(saved)) enter(saved, true);
+}
+window.claude?.hot?.snapshot?.(()=>({code}));
+addEventListener('hashchange',()=>{ const h=/^#[A-Za-z0-9]{4}$/.test(location.hash)?location.hash.slice(1).toUpperCase():null; if(db&&h&&h!==code){ $('#joinCode').value=h; if(nickEl.value.trim()) $('#btnJoin').click(); else { show('home'); $('#homeErr').textContent=`Escreva seu apelido e clique em Entrar para ir à sala ${h}.`; nickEl.focus(); } } });
+window.claude?.hot?.ready ? window.claude.hot.ready(boot) : boot(window.claude?.hot?.data??{});
+
+function roomRef(c){return db.doc('rooms/'+c)}
+function nickOk(){const n=nickEl.value.trim();if(!n){$('#homeErr').textContent='Escolha um apelido primeiro.';nickEl.focus();return null}return n.slice(0,20)}
+
+$('#btnCreate').onclick = async()=>{
+ const nick=nickOk(); if(!nick||busy) return; busy=true; $('#homeErr').textContent='';
+ try{
+  let c;
+  for(let i=0;i<8;i++){ c = Array.from(crypto.getRandomValues(new Uint8Array(4)),b=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[b%32]).join(''); const s=await roomRef(c).get(); if(!s.exists) break; c=null; }
+  if(!c) throw new Error('sem código');
+  await roomRef(c).set({code:c,host:me,phase:'lobby',seed:randId(12),game:randId(8),settings:{bonusAlways:true},created:Date.now()});
+  await db.doc(`rooms/${c}/seats/${safeId(me)}`).set({uid:me,nick,at:Date.now(),color:0});
+  await enter(c);
+ }catch(e){ $('#homeErr').textContent = e?.code==='quota_exceeded' ? 'O banco de dados do jogo está cheio. Avise quem publicou a página.' : 'Não consegui criar a sala. Tente de novo.'; }
+ busy=false;
+};
+$('#btnJoin').onclick = async()=>{
+ const nick=nickOk(); if(!nick||busy) return;
+ const c=$('#joinCode').value.trim().toUpperCase();
+ if(!/^[A-Z0-9]{4}$/.test(c)){$('#homeErr').textContent='O código tem 4 letras ou números.';return}
+ busy=true; $('#homeErr').textContent='';
+ try{
+  const s=await roomRef(c).get();
+  if(!s.exists){$('#homeErr').textContent='Não achei essa sala. Confira o código.';busy=false;return}
+  const r=s.data();
+  if(r.phase==='lobby'){
+   const seatsNow=await db.collection(`rooms/${c}/seats`).get();
+   const mine=seatsNow.docs.some(d=>d.data().uid===me);
+   if(!mine && seatsNow.size>=MAX_P){$('#homeErr').textContent='Essa sala já tem 8 jogadores.';busy=false;return}
+   const old=mine?seatsNow.docs.find(d=>d.data().uid===me).data():null;
+   const taken=seatsNow.docs.map(d=>d.data()).filter(v=>v.uid!==me).map(v=>v.color);
+   const color = old && validColor(old.color) && !taken.includes(old.color) ? old.color : freeColor(taken);
+   await db.doc(`rooms/${c}/seats/${safeId(me)}`).set({uid:me,nick,at:old?old.at:Date.now(),color});
+  } else if(!(r.order||[]).includes(me)) toast('A partida já começou: você vai assistir.');
+  await enter(c);
+ }catch(e){$('#homeErr').textContent='Não consegui entrar. Tente de novo.'}
+ busy=false;
+};
+$('#joinCode').addEventListener('keydown',e=>{if(e.key==='Enter')$('#btnJoin').click()});
+
+async function enter(c, quiet){
+ unsubs.forEach(f=>f()); unsubs=[]; room=null; seats={}; plays={}; votes={}; sel=[]; lastKey='';
+ code=c; store('devaneio:sala',c);
+ let loaded=false;
+ const t=setTimeout(()=>{if(!loaded)toast('A sala está demorando para carregar…')},10000);
+ unsubs.push(roomRef(c).onSnapshot(s=>{
+  if(!s.metadata?.fromCache){loaded=true;clearTimeout(t)}
+  if(!s.exists){ if(!s.metadata?.fromCache){ if(!quiet) toast('Essa sala não existe mais.'); leave(true);} return; }
+  room=s.data(); render(); maybeAdvance();
+ },e=>{clearTimeout(t);toast('Perdi a conexão com a sala.')}));
+ const col=(name,target)=>db.collection(`rooms/${c}/${name}`).onSnapshot(q=>{
+  const o={}; q.docs.forEach(d=>{const v=d.data(); if(v&&v.uid!==undefined) o[v.uid]=v}); target(o); render(); maybeAdvance();
+ },()=>{});
+ unsubs.push(col('seats',o=>seats=o), col('plays',o=>plays=o), col('votes',o=>votes=o));
+}
+function leave(silent){
+ unsubs.forEach(f=>f()); unsubs=[];
+ if(code && room?.phase==='lobby' && seats[me] && !silent) db.doc(`rooms/${code}/seats/${safeId(me)}`).delete().catch(()=>{});
+ code=null; room=null; store('devaneio:sala',''); if(location.hash) history.replaceState(null,'',location.pathname);
+ show('home');
+}
+$('#btnLeave1').onclick=()=>leave(); $('#btnLeave2').onclick=()=>leave();
+
+/* ===== transições (qualquer jogador pode avançar; o resultado é determinístico) ===== */
+let advTimer=null, advKey='';
+function maybeAdvance(){
+ if(!room||!canWrite) return;
+ let fn=null;
+ if(room.phase==='submit' && buildTable(room,plays)) fn=r=>buildTable(r,plays);
+ else if(room.phase==='vote' && scoreRound(room,votes)) fn=r=>scoreRound(r,votes);
+ const key = fn ? room.phase+':'+room.turn+':'+room.game : '';
+ if(key===advKey) return;
+ clearTimeout(advTimer); advKey=key; if(!fn) return;
+ const delay = (tellerOf(room)===me ? 150 : 900) + Math.random()*700;
+ advTimer=setTimeout(()=>transact(r=>r.phase+':'+r.turn+':'+r.game===key ? fn(r) : null).finally(()=>{advKey=''}), delay);
+}
+async function transact(fn){
+ try{
+  const s=await roomRef(code).get(); if(!s.exists) return false;
+  const next=fn(s.data()); if(!next) return false;
+  await roomRef(code).set(next); return true;
+ }catch(e){ if(e?.code==='invalid_argument'){canWrite=false;toast('Você não tem permissão para jogar nesta página.')} else toast('Falha ao salvar. Tente de novo.'); return false; }
+}
+
+/* ================= desenho da tela ================= */
+const nickOf = u => room?.nicks?.[u] || seats[u]?.nick || 'Jogador';
+const dot = u => `<span class="dot" style="background:${COLORS[(room?.colors?.[u]??0)%COLORS.length]}"></span>`;
+
+function render(){
+ if(!code) return;
+ if(!room){ return; }
+ if(location.hash.slice(1)!==code) history.replaceState(null,'','#'+code);
+ if(room.phase==='lobby') return renderLobby();
+ renderGame();
+}
+const ARTIFACT_URL='https://claude.ai/artifact/9451UtsS2ESNTX1sp1WVd2';
+const roomLink = c => ARTIFACT_URL+'#'+c;
+$('#btnCopy').onclick=async()=>{ try{ await navigator.clipboard.writeText(roomLink(code)); toast('Link copiado.'); }catch(e){ toast('Não consegui copiar. Copie o link escrito abaixo do botão.'); } };
+function renderLobby(){
+ show('lobby');
+ $('#lobbyCode').textContent=code;
+ const qrBox=$('#qr');
+ if(qrBox.dataset.code!==code){
+  qrBox.dataset.code=code; $('#linkTxt').textContent=roomLink(code);
+  try{ const q=qrcode(0,'M'); q.addData(roomLink(code)); q.make(); qrBox.innerHTML=q.createSvgTag({cellSize:4,margin:0,scalable:true}); qrBox.classList.remove('hidden'); }
+  catch(e){ qrBox.classList.add('hidden'); }
+ }
+ const list=Object.values(seats).sort((a,b)=>(a.at||0)-(b.at||0));
+ const host=room.host===me;
+ $('#pcount').textContent=`(${list.length}/${MAX_P})`;
+ const mySeat=seats[me], taken=list.filter(p=>p.uid!==me).map(p=>p.color);
+ $('#swatches').innerHTML = mySeat ? COLORS.map((c,i)=>`<button class="sw ${mySeat.color===i?'on':''}" style="background:${c}" data-color="${i}" ${taken.includes(i)?'disabled':''} aria-label="${CNAMES[i]}${taken.includes(i)?' (já escolhida)':''}" aria-pressed="${mySeat.color===i}" title="${CNAMES[i]}"></button>`).join('') : '<span class="muted">Você está só olhando esta sala.</span>';
+ $('#lobbyList').innerHTML=list.map((p,i)=>`<li><span class="dot" style="background:${COLORS[validColor(p.color)?p.color:0]}"></span><span class="nm">${esc(p.nick)}${p.uid===me?' <span class="muted">(você)</span>':''}${p.uid===room.host?' <span class="muted">· criou a sala</span>':''}</span>${host&&p.uid!==me?`<button class="ghost small" data-kick="${esc(p.uid)}">Remover</button>`:''}</li>`).join('') || '<li class="muted">Ninguém ainda.</li>';
+ $('#hostBox').classList.toggle('hidden',!host);
+ $('#guestWait').classList.toggle('hidden',host);
+ const n=list.length;
+ $('#btnStart').disabled = n<MIN_P||n>MAX_P;
+ $('#startNote').textContent = n<MIN_P ? `Faltam ${MIN_P-n} para começar (mínimo 3).` : n===3 ? 'Com 3 jogadores: 7 cartas na mão e 2 cartas por rodada.' : '';
+}
+$('#swatches').addEventListener('click',async e=>{
+ const b=e.target.closest('[data-color]'); if(!b||b.disabled||!seats[me]) return;
+ const c=Number(b.dataset.color);
+ if(Object.values(seats).some(p=>p.uid!==me&&p.color===c)){toast('Essa cor já foi escolhida.');return}
+ try{ await db.doc(`rooms/${code}/seats/${safeId(me)}`).update({color:c}); }catch(x){ toast('Não consegui trocar a cor.'); }
+});
+$('#lobbyList').addEventListener('click',async e=>{
+ const b=e.target.closest('[data-kick]'); if(!b) return;
+ const uid=b.dataset.kick; await db.doc(`rooms/${code}/seats/${safeId(uid)}`).delete().catch(()=>toast('Não consegui remover.'));
+});
+$('#btnStart').onclick=async()=>{
+ if(busy) return; busy=true;
+ try{
+  const q=await db.collection(`rooms/${code}/seats`).get();
+  const list=q.docs.map(d=>d.data()).filter(v=>v&&v.uid!==undefined);
+  if(list.length<MIN_P){toast('Precisa de pelo menos 3 jogadores.');busy=false;return}
+  await transact(r=>r.phase==='lobby'?startState(r,list):null);
+ }catch(e){toast('Não consegui começar.')}
+ busy=false;
+};
+
+function renderGame(){
+ show('game');
+ const s=room, st=tellerOf(s)??null, isSt=st===me, inGame=s.order.includes(me), isHost=s.host===me;
+ const key=s.phase+':'+s.turn+':'+s.game;
+ if(key!==lastKey){ sel=[]; lastKey=key; $('#clueInput').value=''; }
+ $('#gameCode').textContent=code;
+ // placar
+ $('#track').innerHTML='<span class="goal">30</span>'+s.order.map((u,i)=>`<span class="tok" title="${esc(nickOf(u))}: ${s.scores[u]||0}" style="left:calc(14px + (100% - 50px) * ${Math.min(s.scores[u]||0,WIN)/WIN});background:${COLORS[(s.colors?.[u]??i)%8]};transform:translateY(${(i%3-1)*5}px)"></span>`).join('');
+ const ranked=s.order.slice().sort((a,b)=>(s.scores[b]||0)-(s.scores[a]||0));
+ $('#players').innerHTML=ranked.map(u=>{
+  const sc=s.scores[u]||0, pos=1+ranked.filter(v=>(s.scores[v]||0)>sc).length;
+  let status='';
+  if(s.phase==='submit' && u!==st) status = playValid(s,u,plays[u]) ? 'carta enviada ✓' : 'escolhendo…';
+  if(s.phase==='vote' && u!==st) status = voteValid(s,u,votes[u]) ? 'votou ✓' : 'votando…';
+  const isStU = u===st && s.phase!=='over';
+  const g = s.phase==='reveal' ? ` <span class="gain">+${s.gains[u]||0}</span>` : '';
+  return `<li class="${isStU?'st':''} ${u===me?'me':''}"><span class="pos">${pos}º</span>${dot(u)}<span class="nm">${esc(nickOf(u))}${u===me?' (você)':''}${isStU?'<small class="stm">narrador</small>':''}${status?`<small>${status}</small>`:''}</span><span class="pts">${sc}${g}</span>${isHost&&u!==me&&s.phase!=='over'?`<button class="ghost" data-remove="${esc(u)}" title="Remover jogador que saiu" aria-label="Remover ${esc(nickOf(u))}">×</button>`:''}</li>`;
+ }).join('');
+
+ const hint=$('#hint'), clue=$('#clue'), table=$('#table'), out=$('#outcome'), btn=$('#btnAct'), inp=$('#clueInput'), note=$('#actNote'), rank=$('#rank');
+ btn.classList.add('hidden'); inp.classList.add('hidden'); note.textContent=''; out.textContent=''; rank.classList.add('hidden');
+ const k=perPlayer(s.order.length);
+ let handPick=0, tablePick=false;
+ clue.innerHTML = s.clue ? `<small>Pista de ${esc(nickOf(st))}</small>“${esc(s.clue)}”` : '';
+ table.innerHTML='';
+
+ if(s.phase==='clue'){
+  if(isSt){ hint.textContent='Você é o narrador. Escolha uma carta da sua mão e escreva uma pista para ela.'; handPick=1; inp.classList.remove('hidden'); btn.textContent='Contar a pista'; btn.classList.remove('hidden'); btn.disabled = sel.length!==1 || !inp.value.trim(); }
+  else hint.textContent=`${nickOf(st)} está escolhendo uma carta e pensando numa pista…`;
+ }
+ else if(s.phase==='submit'){
+  if(isSt){ hint.textContent='Os outros estão escolhendo cartas que combinem com a sua pista.'; table.innerHTML=cardEl(s.stCard,{extra:'<span class="tag"><b>Sua carta</b></span>'}); }
+  else if(inGame){
+   const sent=playValid(s,me,plays[me]);
+   hint.textContent = k===2 ? 'Escolha 2 cartas da sua mão que combinem com a pista.' : 'Escolha a carta da sua mão que melhor combina com a pista.';
+   handPick=k; btn.textContent = sent ? 'Trocar escolha' : (k===2?'Enviar cartas':'Enviar carta'); btn.classList.remove('hidden'); btn.disabled = sel.length!==k;
+   if(sent){ note.textContent='Enviado. Dá para trocar até todos enviarem.'; if(!sel.length) sel=plays[me].cards.slice(); btn.disabled = sel.length!==k || sel.every(c=>plays[me].cards.includes(c)); }
+  } else hint.textContent='Os jogadores estão escolhendo cartas.';
+ }
+ else if(s.phase==='vote'){
+  const myVote = voteValid(s,me,votes[me]) ? votes[me].card : null;
+  if(isSt) hint.textContent='Os outros estão votando. Qual carta eles vão achar que é a sua?';
+  else if(inGame){ hint.textContent='Qual destas é a carta do narrador? Toque nela e confirme. Você não pode votar na sua.'; tablePick=true; if(!sel.length && myVote!==null) sel=[myVote];
+   btn.textContent = myVote!==null ? 'Trocar voto' : 'Votar'; btn.classList.remove('hidden'); btn.disabled = sel.length!==1 || sel[0]===myVote;
+   if(myVote!==null) note.textContent='Voto registrado. Dá para trocar até todos votarem.'; }
+  else hint.textContent='Os jogadores estão votando.';
+  table.innerHTML=s.table.map((c,i)=>{const own=s.owners[c]===me; return cardEl(c,{pick:tablePick&&!own,sel:sel.includes(c),cls:own?'dim':'',extra:`<span class="num">${i+1}</span>${own?'<span class="tag"><b>Sua carta</b></span>':''}`})}).join('');
+ }
+ else if(s.phase==='reveal' || s.phase==='over'){
+  if(s.phase==='reveal'){
+   const stn=nickOf(st);
+   hint.textContent = isSt ? 'Resultado da sua rodada:' : `Resultado da rodada de ${stn}:`;
+   out.textContent = s.result==='some' ? `Alguns acharam a carta de ${stn}: o narrador e quem acertou fazem 3 pontos, e cada voto numa carta vale 1 ponto para o dono.`
+    : s.result==='all' ? `Todo mundo achou a carta de ${stn}: pista fácil demais. O narrador faz 0 e os outros fazem 2, mais 1 por voto que a sua carta recebeu.`
+    : `Ninguém achou a carta de ${stn}: pista difícil demais. O narrador faz 0 e os outros fazem 2, mais 1 por voto que a sua carta recebeu.`;
+   table.innerHTML=s.table.map((c,i)=>{
+    const o=s.owners[c], voters=Object.keys(s.votes).filter(v=>s.votes[v]===c);
+    return cardEl(c,{cls:c===s.stCard?'win':'',extra:`<span class="num">${i+1}</span><span class="tag"><b>${c===s.stCard?'Narrador: ':''}${esc(nickOf(o))}</b>${voters.length?`<span class="chips">${voters.map(v=>`<span class="chip">${dot(v)}${esc(nickOf(v))}</span>`).join('')}</span>`:''}</span>`});
+   }).join('');
+   const over = s.order.some(u=>(s.scores[u]||0)>=WIN);
+   if(inGame){ btn.textContent = over ? 'Ver resultado final' : 'Próxima rodada'; btn.classList.remove('hidden'); btn.disabled=false; note.textContent='Qualquer jogador pode avançar.'; }
+  } else {
+   const ranked=s.order.slice().sort((a,b)=>(s.scores[b]||0)-(s.scores[a]||0));
+   const best=s.scores[ranked[0]]||0, winners=ranked.filter(u=>(s.scores[u]||0)===best);
+   hint.textContent='Fim de jogo';
+   clue.innerHTML = winners.length>1 ? `Empate! ${winners.map(u=>esc(nickOf(u))).join(' e ')} dividem a vitória.` : `${esc(nickOf(winners[0]))} venceu!`;
+   rank.innerHTML=ranked.map(u=>`<li class="${(s.scores[u]||0)===best?'first':''}">${dot(u)}<span class="nm">${esc(nickOf(u))}</span><b>${s.scores[u]||0}</b></li>`).join('');
+   rank.classList.remove('hidden');
+   if(isHost){ btn.textContent='Jogar de novo com a mesma sala'; btn.classList.remove('hidden'); btn.disabled=false; }
+   else note.textContent='Quem criou a sala pode começar outra partida.';
+  }
+ }
+ // mão
+ const hand = inGame ? (s.hands[me]||[]) : [];
+ $('#handbox').classList.toggle('hidden', !inGame || s.phase==='over');
+ const hd=$('#hand'), prevScroll=hd.scrollLeft;
+ hd.innerHTML = hand.map(c=>cardEl(c,{pick:handPick>0,sel:handPick>0&&sel.includes(c)})).join('');
+ hd.dataset.pick=handPick; table.dataset.pick=tablePick?1:0;
+ hd.scrollLeft=prevScroll;
+}
+$('#clueInput').addEventListener('input',()=>{ if(room?.phase==='clue') $('#btnAct').disabled = sel.length!==1 || !$('#clueInput').value.trim(); });
+$('#clueInput').addEventListener('keydown',e=>{ if(e.key==='Enter' && !$('#btnAct').disabled) $('#btnAct').click(); });
+
+function onCardPick(e, box){
+ if(e.target.closest('[data-zoom]')) return;
+ const el=e.target.closest('.card.pick'); if(!el) return;
+ const c=Number(el.dataset.card), max=Number(box.dataset.pick)||0;
+ if(box.id==='table'){ sel=[c]; }
+ else if(max===1){ sel = sel[0]===c ? [] : [c]; }
+ else { sel = sel.includes(c) ? sel.filter(x=>x!==c) : sel.concat([c]).slice(-max); }
+ render();
+}
+for(const id of ['#hand','#table']){
+ const box=$(id);
+ box.addEventListener('click',e=>onCardPick(e,box));
+ box.addEventListener('keydown',e=>{ if((e.key==='Enter'||e.key===' ') && e.target.classList.contains('card')){ e.preventDefault(); onCardPick(e,box); } });
+}
+document.addEventListener('click',e=>{
+ const z=e.target.closest('[data-zoom]');
+ if(z){ e.stopPropagation(); const ov=$('#overlay'); ov.innerHTML=`<div class="card">${cardArt(z.dataset.zoom)}</div>`; ov.classList.remove('hidden'); return; }
+ if(e.target.closest('#overlay')) $('#overlay').classList.add('hidden');
+ const rm=e.target.closest('[data-remove]');
+ if(rm && room){ const u=rm.dataset.remove; transact(r=>removePlayer(r,u)).then(ok=>ok&&toast(`${nickOf(u)} saiu da partida.`)); }
+});
+document.addEventListener('keydown',e=>{ if(e.key==='Escape') $('#overlay').classList.add('hidden'); });
+
+$('#btnAct').onclick=async()=>{
+ if(!room||busy) return; busy=true; const s=room;
+ try{
+  if(s.phase==='clue' && tellerOf(s)===me){
+   const card=sel[0], text=$('#clueInput').value.trim();
+   if(card===undefined||!text){busy=false;return}
+   await transact(r=>r.turn===s.turn&&r.game===s.game&&tellerOf(r)===me?giveClue(r,card,text):null);
+  }
+  else if(s.phase==='submit'){
+   await db.doc(`rooms/${code}/plays/${safeId(me)}`).set({uid:me,game:s.game,turn:s.turn,cards:sel.slice(),at:Date.now()});
+   toast('Carta enviada.');
+  }
+  else if(s.phase==='vote'){
+   await db.doc(`rooms/${code}/votes/${safeId(me)}`).set({uid:me,game:s.game,turn:s.turn,card:sel[0],at:Date.now()});
+   toast('Voto registrado.');
+  }
+  else if(s.phase==='reveal'){
+   await transact(r=>r.phase==='reveal'&&r.turn===s.turn&&r.game===s.game?nextRound(r):null);
+  }
+  else if(s.phase==='over' && s.host===me){
+   await transact(r=>r.phase==='over'?{code:r.code,host:r.host,phase:'lobby',seed:randId(12),game:randId(8),settings:r.settings||{},created:r.created||Date.now()}:null);
+  }
+ }catch(e){ toast(e?.code==='invalid_argument'?'Você não tem permissão para jogar nesta página.':'Não consegui enviar. Tente de novo.'); }
+ busy=false; render();
+};
+}
+</script>
+</body>
+</html>
