@@ -33,6 +33,20 @@ Configurações opcionais (variáveis de ambiente):
 | `MAX_ROOMS` | `500` | Máximo de salas guardadas ao mesmo tempo. |
 | `ROOM_TTL_H` | `48` | Horas sem movimento até uma sala ser apagada. |
 
+### Hospedar no Render (plano grátis)
+
+O repositório já tem um `render.yaml` pronto.
+
+1. Crie uma conta em [render.com](https://render.com) entrando com o GitHub.
+2. No painel, clique em **New** e depois em **Blueprint**.
+3. Dê acesso ao repositório `imaginaai` e escolha-o. O Render lê o `render.yaml` e cria o serviço `imaginaai` no plano grátis.
+4. Quando terminar, o jogo fica em um endereço do tipo `https://imaginaai-xxxx.onrender.com`. É esse link que você manda para os amigos, e o QR code da sala já usa ele.
+
+Limites do plano grátis, segundo a [documentação do Render](https://render.com/docs/free):
+
+- o serviço "dorme" depois de 15 minutos sem ninguém acessar, e a primeira visita depois disso demora cerca de um minuto para abrir;
+- os arquivos não são guardados entre reinícios, então as salas somem quando o serviço dorme ou é atualizado. Uma partida em andamento não é afetada, porque os jogadores ficam conectados.
+
 ### Página no GitHub Pages e servidor em outro lugar
 
 1. Hospede o `server.js` e defina `ALLOW_ORIGIN` com o endereço do GitHub Pages (por exemplo `https://SEU-USUARIO.github.io`).
@@ -63,5 +77,6 @@ O QR code e o link da sala usam o endereço em que a página foi aberta.
 - `index.html`: o jogo.
 - `server.js`: o servidor próprio (salas e página).
 - `package.json`: para rodar com `npm start`.
+- `render.yaml`: configuração para hospedar no Render.
 - `docs/cartas/`: folhas com todas as 250 cartas.
 - `docs/celular/`: capturas de tela do jogo no tamanho de um celular.
