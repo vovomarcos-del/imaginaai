@@ -45,7 +45,7 @@ O repositório já tem um `render.yaml` pronto.
 Limites do plano grátis, segundo a [documentação do Render](https://render.com/docs/free):
 
 - o serviço "dorme" depois de 15 minutos sem ninguém acessar, e a primeira visita depois disso demora cerca de um minuto para abrir;
-- os arquivos não são guardados entre reinícios, então as salas somem quando o serviço dorme ou é atualizado. Uma partida em andamento não é afetada, porque os jogadores ficam conectados.
+- os arquivos não são guardados entre reinícios, então as salas somem quando o serviço dorme ou é atualizado. Durante uma partida, cada jogada é um acesso, mas uma pausa longa (mais de 15 minutos sem ninguém jogar) pode fazer a sala sumir.
 
 ### Página no GitHub Pages e servidor em outro lugar
 
