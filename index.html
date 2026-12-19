@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Endereço do servidor do jogo (server.js). Deixe vazio quando o server.js serve esta página. Ex.: https://meu-servidor.exemplo.com -->
+<meta name="imagina-api" content="">
 <title>imaginaAI</title>
 <meta name="claude:search" content="imaginaAI é um jogo de cartas online para 3 a 8 pessoas, de pistas e imaginação. A cada rodada um narrador escolhe uma carta ilustrada e dá uma pista, os outros jogadores escolhem cartas da própria mão que combinem, e todos votam tentando achar a carta do narrador. Tem salas com código, placar até 30 pontos e cartas com ilustrações oníricas desenhadas em SVG. É um jogo de festa no gênero de associação de imagens e narrativa.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -621,6 +623,56 @@ function removePlayer(s, uid){
 }
 window.__rules = {startState,giveClue,buildTable,scoreRound,nextRound,removePlayer,playValid,voteValid,handSize,perPlayer}; window.__art=cardArt;
 
+/* ================= servidor próprio (fora do claude.ai) =================
+ Quando a página não está aberta como artifact no claude.ai, as salas ficam no
+ servidor do server.js. Este objeto imita a parte do banco do claude.ai que o jogo usa.
+ O endereço do servidor vem de <meta name="imagina-api">; vazio = o mesmo endereço da página. */
+function serverDb(base){
+ base=(base||'').replace(/\/+$/,'');
+ const call=async(method,url,body)=>{
+  const r=await fetch(base+url,{method,headers:body?{'Content-Type':'application/json'}:{},body:body?JSON.stringify(body):undefined,cache:'no-store'});
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok){const e=new Error(j.error||('HTTP '+r.status));e.code=j.error;throw e}
+  return j;
+ };
+ const q=p=>'?path='+encodeURIComponent(p);
+ const snapDoc=(exists,data,fromCache)=>({exists,data:()=>data,metadata:{fromCache:!!fromCache}});
+ const snapCol=obj=>{const docs=Object.entries(obj||{}).map(([id,d])=>({id,data:()=>d}));return {docs,size:docs.length,metadata:{fromCache:false}}};
+ // uma conexão de avisos (EventSource) por sala, compartilhada pelos ouvintes
+ const rooms=new Map();
+ function watch(code,fn,onErr){
+  let w=rooms.get(code);
+  if(!w){
+   w={ls:new Set(),last:null,es:new EventSource(base+'/api/watch?room='+code),fails:0};
+   w.es.onmessage=ev=>{w.fails=0;try{w.last=JSON.parse(ev.data)}catch(e){return} w.ls.forEach(l=>l.fn(w.last))};
+   w.es.onerror=()=>{if(++w.fails===3) w.ls.forEach(l=>l.onErr&&l.onErr(new Error('conexão')))};
+   rooms.set(code,w);
+  }
+  const l={fn,onErr}; w.ls.add(l); if(w.last) setTimeout(()=>w.ls.has(l)&&fn(w.last));
+  return ()=>{w.ls.delete(l); if(!w.ls.size){w.es.close(); rooms.delete(code)}};
+ }
+ const parts=p=>p.split('/'); // rooms/CODE[/col[/id]]
+ return {
+  doc(p){
+   const [,code,col,id]=parts(p);
+   return {
+    async get(){const j=await call('GET','/api/doc'+q(p));return snapDoc(j.exists,j.data)},
+    set:v=>call('PUT','/api/doc'+q(p),v),
+    update:v=>call('PATCH','/api/doc'+q(p),v),
+    delete:()=>call('DELETE','/api/doc'+q(p)),
+    onSnapshot(cb,err){return watch(code,b=>{const d=col?(b[col]||{})[id]:b.room;cb(snapDoc(d!=null,d))},err)}
+   };
+  },
+  collection(p){
+   const [,code,col]=parts(p);
+   return {
+    async get(){const j=await call('GET','/api/col'+q(p));const o={};j.docs.forEach(d=>o[d.id]=d.data);return snapCol(o)},
+    onSnapshot(cb,err){return watch(code,b=>cb(snapCol(b[col])),err)}
+   };
+  }
+ };
+}
+
 /* ================= estado da página ================= */
 let db=null, userCap=null, me=null, canWrite=true;
 let code=null, room=null, seats={}, plays={}, votes={}, unsubs=[];
@@ -641,12 +693,16 @@ async function boot(hot){
  show('home');
  const note=$('#homeNote');
  const timer=setTimeout(()=>{if(!db) note.textContent='Ainda conectando ao banco de dados do jogo…'},10000);
- try{
-  const C = window.claude;
-  [db,userCap] = await Promise.all([C?.use?C.use('db'):null, C?.use?C.use('user'):null]);
- }catch(e){db=null}
+ const C = window.claude;
+ if(C?.use){
+  try{ [db,userCap] = await Promise.all([C.use('db'), C.use('user')]); }catch(e){db=null}
+ } else {
+  // fora do claude.ai: usa o servidor próprio (server.js)
+  const api=document.querySelector('meta[name="imagina-api"]')?.content||'';
+  try{ const r=await fetch(api.replace(/\/+$/,'')+'/health',{cache:'no-store'}); if(r.ok) db=serverDb(api); }catch(e){db=null}
+ }
  clearTimeout(timer);
- if(!db){note.textContent='Para jogar online é preciso abrir esta página no claude.ai, com login. Sem isso não dá para criar nem entrar em salas.';$('#btnCreate').disabled=true;$('#btnJoin').disabled=true;return}
+ if(!db){note.textContent=C?.use?'Para jogar online é preciso abrir esta página no claude.ai, com login. Sem isso não dá para criar nem entrar em salas.':'Não consegui falar com o servidor do jogo. Confira se ele está ligado e tente recarregar a página.';$('#btnCreate').disabled=true;$('#btnJoin').disabled=true;return}
  try{ me = userCap ? await userCap.id() : null; }catch(e){ me=null }
  if(!me){ me = load('devaneio:anon') || ('anon-'+randId(10)); store('devaneio:anon',me); }
  try{ const w = userCap ? await userCap.can('data.write') : null; if(w===false) canWrite=false; }catch(e){}
@@ -762,7 +818,7 @@ function render(){
  if(room.phase==='lobby') return renderLobby();
  renderGame();
 }
-const ARTIFACT_URL='https://claude.ai/artifact/9451UtsS2ESNTX1sp1WVd2';
+const ARTIFACT_URL = window.claude?.use ? 'https://claude.ai/artifact/9451UtsS2ESNTX1sp1WVd2' : location.origin+location.pathname;
 const roomLink = c => ARTIFACT_URL+'#'+c;
 $('#btnCopy').onclick=async()=>{ try{ await navigator.clipboard.writeText(roomLink(code)); toast('Link copiado.'); }catch(e){ toast('Não consegui copiar. Copie o link escrito abaixo do botão.'); } };
 function renderLobby(){

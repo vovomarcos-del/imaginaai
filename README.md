@@ -9,7 +9,43 @@ O jogo inteiro está em um único arquivo, `index.html`: regras, interface e as 
 - **Salas:** quem cria a sala recebe um código de 4 letras, um QR code e um link. Os amigos entram com qualquer um dos três.
 - **Sala de espera:** cada jogador escolhe um apelido e uma cor (8 cores, sem repetir).
 - **Partida:** há um ranking na lateral esquerda, com a linha de cada jogador destacada para ele, e um placar até 30 pontos.
-- **Multijogador:** o estado do jogo fica no banco de dados de artifacts do claude.ai (capability `db`). Por isso, o arquivo só funciona online quando aberto como artifact no claude.ai, e cada jogador precisa ter acesso de edição à página.
+- **Multijogador:** funciona de dois jeitos, com o mesmo `index.html`:
+  - aberto como artifact no claude.ai, usa o banco de dados de artifacts (capability `db`), como antes;
+  - aberto em qualquer outro endereço, usa o servidor próprio do jogo (`server.js`).
+
+## Rodar com o servidor próprio
+
+Precisa só do [Node.js](https://nodejs.org) 18 ou mais novo. Não há dependências para instalar.
+
+```
+npm start
+```
+
+Depois abra `http://localhost:3000`. O servidor entrega a página e guarda as salas. Os jogadores na mesma rede podem entrar pelo endereço do computador (por exemplo `http://192.168.0.10:3000`). Para jogar com amigos pela internet, o `server.js` precisa rodar num serviço de hospedagem que aceite Node.js.
+
+Configurações opcionais (variáveis de ambiente):
+
+| Variável | Padrão | Para que serve |
+|---|---|---|
+| `PORT` | `3000` | Porta do servidor. |
+| `DATA_FILE` | `data/salas.json` | Arquivo onde as salas são salvas, para sobreviver a um reinício. |
+| `ALLOW_ORIGIN` | vazio | Endereços de onde a página pode usar o servidor, separados por vírgula. Só é preciso quando a página fica num endereço e o servidor em outro (ex.: página no GitHub Pages). |
+| `MAX_ROOMS` | `500` | Máximo de salas guardadas ao mesmo tempo. |
+| `ROOM_TTL_H` | `48` | Horas sem movimento até uma sala ser apagada. |
+
+### Página no GitHub Pages e servidor em outro lugar
+
+1. Hospede o `server.js` e defina `ALLOW_ORIGIN` com o endereço do GitHub Pages (por exemplo `https://SEU-USUARIO.github.io`).
+2. No `index.html`, preencha `<meta name="imagina-api" content="">` com o endereço do servidor (por exemplo `https://meu-servidor.exemplo.com`).
+3. Publique o `index.html` no GitHub Pages.
+
+O QR code e o link da sala usam o endereço em que a página foi aberta.
+
+### Diferenças em relação ao claude.ai
+
+- Ninguém precisa de conta nem de convite: quem tem o link entra.
+- Cada jogador é identificado por um código guardado no navegador. Trocar de navegador ou limpar os dados do site faz o jogo te tratar como outra pessoa.
+- Assim como no claude.ai, as mãos dos jogadores ficam no estado da sala, então quem souber usar as ferramentas do navegador consegue ver as cartas dos outros.
 
 ## Regras
 
@@ -25,5 +61,7 @@ O jogo inteiro está em um único arquivo, `index.html`: regras, interface e as 
 ## Pastas
 
 - `index.html`: o jogo.
+- `server.js`: o servidor próprio (salas e página).
+- `package.json`: para rodar com `npm start`.
 - `docs/cartas/`: folhas com todas as 250 cartas.
 - `docs/celular/`: capturas de tela do jogo no tamanho de um celular.
