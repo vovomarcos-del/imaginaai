@@ -9,9 +9,21 @@ O jogo inteiro está em um único arquivo, `index.html`: regras, interface e as 
 - **Salas:** quem cria a sala recebe um código de 4 letras, um QR code e um link. Os amigos entram com qualquer um dos três.
 - **Sala de espera:** cada jogador escolhe um apelido e uma cor (8 cores, sem repetir).
 - **Partida:** há um ranking na lateral esquerda, com a linha de cada jogador destacada para ele, e um placar até 30 pontos.
-- **Multijogador:** funciona de dois jeitos, com o mesmo `index.html`:
-  - aberto como artifact no claude.ai, usa o banco de dados de artifacts (capability `db`), como antes;
-  - aberto em qualquer outro endereço, usa o servidor próprio do jogo (`server.js`).
+- **Multijogador:** funciona de três jeitos, com o mesmo `index.html`, escolhidos sozinhos:
+  - **Conexão direta entre aparelhos (GitHub Pages):** como no Impostor de Bolso. Não há servidor do jogo: o aparelho de quem cria a sala guarda a partida e conversa direto com os outros por WebRTC, usando a biblioteca [PeerJS](https://peerjs.com) (já embutida no arquivo). O PeerJS usa o servidor público gratuito dele só para os aparelhos se encontrarem. É o modo usado quando a página é aberta no GitHub Pages ou direto do arquivo.
+  - **Servidor próprio (`server.js`):** quando a página é aberta pelo `server.js` (no seu computador ou no Render).
+  - **claude.ai:** aberto como artifact no claude.ai, usa o banco de dados de artifacts (capability `db`), como antes.
+
+## Jogar pelo GitHub Pages (conexão direta)
+
+1. No GitHub, abra o repositório e vá em **Settings > Pages**.
+2. Em **Build and deployment**, escolha **Deploy from a branch**, a branch **main** e a pasta **/ (root)**, e clique em **Save**.
+3. Em alguns minutos o jogo fica em `https://vovomarcos-del.github.io/imaginaai/`.
+
+Cuidados nesse modo:
+
+- **Quem cria a sala precisa deixar a página aberta** até o fim da partida. Se a tela do celular apagar ou a página for fechada, os outros perdem a conexão. Ao abrir de novo o mesmo link no mesmo aparelho, a sala volta de onde parou (ela fica salva no navegador) e os outros se reconectam sozinhos.
+- Em algumas redes (por exemplo, certas redes de empresa ou de celular) a conexão direta pode não funcionar. O PeerJS tenta um servidor de retransmissão gratuito nesses casos, mas não há garantia.
 
 ## Rodar com o servidor próprio
 
@@ -75,7 +87,7 @@ O QR code e o link da sala usam o endereço em que a página foi aberta.
 ## Pastas
 
 - `index.html`: o jogo.
-- `server.js`: o servidor próprio (salas e página).
+- `server.js`: o servidor próprio (salas e página), opcional.
 - `package.json`: para rodar com `npm start`.
 - `render.yaml`: configuração para hospedar no Render.
 - `docs/cartas/`: folhas com todas as 250 cartas.
