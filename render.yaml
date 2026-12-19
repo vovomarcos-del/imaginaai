@@ -1,0 +1,10 @@
+# Configuração para o Render (https://render.com/docs/blueprint-spec).
+# No painel do Render: New > Blueprint > escolha este repositório.
+services:
+  - type: web
+    name: imaginaai
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /health

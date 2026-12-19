@@ -1,0 +1,13 @@
+{
+  "name": "imaginaai",
+  "version": "1.0.0",
+  "description": "imaginaAI: jogo online de cartas e pistas, com servidor próprio",
+  "private": true,
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
