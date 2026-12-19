@@ -296,8 +296,10 @@ function shuffle(arr,seed){const r=rng(seed),a=arr.slice();for(let i=a.length-1;
 const randId = n => Array.from(crypto.getRandomValues(new Uint8Array(n)),b=>'abcdefghijkmnpqrstuvwxyz23456789'[b%32]).join('');
 const safeId = u => String(u).replace(/[^A-Za-z0-9_\-.~:@+]/g,'_').slice(0,150).replace(/^\.{1,2}$/,'_');
 function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.remove('hidden');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.add('hidden'),3200)}
-function store(k,v){try{v===undefined?localStorage.getItem(k):localStorage.setItem(k,v)}catch(e){}}
-function load(k){try{return localStorage.getItem(k)}catch(e){return null}}
+// ?jogador=2, 3…: cada aba vira um jogador diferente no mesmo navegador (para testar sozinho)
+const TAB = (()=>{ try{ const j=new URLSearchParams(location.search).get('jogador'); return j&&/^[A-Za-z0-9]{1,8}$/.test(j) ? ':'+j : ''; }catch(e){ return ''; } })();
+function store(k,v){try{v===undefined?localStorage.getItem(k+TAB):localStorage.setItem(k+TAB,v)}catch(e){}}
+function load(k){try{return localStorage.getItem(k+TAB)}catch(e){return null}}
 
 /* ================= cartas (ilustrações originais em SVG) ================= */
 const DECK = 250;
@@ -689,7 +691,7 @@ function serverDb(base){
  servidor público gratuito (0.peerjs.com) só para os aparelhos se encontrarem.
  A sala também fica salva no navegador de quem criou: se a página recarregar, ela volta.
  Para testes: ?peerhost=localhost&peerport=9000 usa outro servidor PeerJS. */
-function peerDb(){
+function peerDb(whoAmI){
  const PREFIX='imaginaai-v1-';
  const opts=()=>{const q=new URLSearchParams(location.search),h=q.get('peerhost');return h?{host:h,port:+(q.get('peerport')||9000),path:q.get('peerpath')||'/',secure:q.get('peersecure')==='1'}:{}};
  const ROOM_RE=/^rooms\/([A-Z0-9]{4})$/, SUB_RE=/^rooms\/([A-Z0-9]{4})\/(seats|plays|votes)$/, DOC_RE=/^rooms\/([A-Z0-9]{4})\/(seats|plays|votes)\/([A-Za-z0-9_\-.~:@+]{1,150})$/;
@@ -757,7 +759,8 @@ function peerDb(){
    start();
   });
  }
- function saved(code){ try{ const s=JSON.parse(localStorage.getItem(KEY(code))||'null'); return s&&s.doc?s:null; }catch(e){return null} }
+ // só quem criou a sala (o mesmo jogador) volta a guardá-la
+ function saved(code){ try{ const s=JSON.parse(localStorage.getItem(KEY(code))||'null'); return s&&s.doc&&s.doc.host===whoAmI()?s:null; }catch(e){return null} }
  async function ensureHost(code){
   if(hosts.has(code)) return true;
   const s=saved(code); if(!s) return false;
@@ -880,7 +883,7 @@ async function boot(hot){
    try{ const r=await fetch(api.replace(/\/+$/,'')+'/health',{cache:'no-store'}); if(r.ok && (r.headers.get('content-type')||'').includes('json')) db=serverDb(api); }catch(e){db=null}
   }
   // sem servidor (ex.: GitHub Pages): conexão direta entre os aparelhos, como no Impostor de Bolso
-  if(!db && !api && typeof Peer!=='undefined') db=peerDb();
+  if(!db && !api && typeof Peer!=='undefined') db=peerDb(()=>me);
  }
  clearTimeout(timer);
  if(!db){note.textContent=C?.use?'Para jogar online é preciso abrir esta página no claude.ai, com login. Sem isso não dá para criar nem entrar em salas.':'Não consegui falar com o servidor do jogo. Confira se ele está ligado e tente recarregar a página.';$('#btnCreate').disabled=true;$('#btnJoin').disabled=true;return}
@@ -1004,7 +1007,7 @@ function render(){
  if(room.phase==='lobby') return renderLobby();
  renderGame();
 }
-const ARTIFACT_URL = window.claude?.use ? 'https://claude.ai/artifact/9451UtsS2ESNTX1sp1WVd2' : location.origin+location.pathname+location.search;
+const ARTIFACT_URL = window.claude?.use ? 'https://claude.ai/artifact/9451UtsS2ESNTX1sp1WVd2' : location.origin+location.pathname+(()=>{const q=new URLSearchParams(location.search);q.delete('jogador');const t=q.toString();return t?'?'+t:''})();
 const roomLink = c => ARTIFACT_URL+'#'+c;
 $('#btnCopy').onclick=async()=>{ try{ await navigator.clipboard.writeText(roomLink(code)); toast('Link copiado.'); }catch(e){ toast('Não consegui copiar. Copie o link escrito abaixo do botão.'); } };
 function renderLobby(){
