@@ -146,6 +146,37 @@ label.check input{width:22px;height:22px;min-height:0;margin-top:3px;flex:none}
 #overlay{position:fixed;inset:0;background:rgba(15,6,22,.82);display:grid;place-items:center;z-index:20;padding:20px}
 #overlay .card{width:min(420px,80vw,calc(80vh*2/3));cursor:zoom-out}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-weight:700;z-index:30}
+/* chat de texto e voz */
+#chat{position:fixed;right:max(14px,env(safe-area-inset-right));bottom:max(14px,env(safe-area-inset-bottom));z-index:15;display:flex;flex-direction:column;align-items:flex-end;gap:10px;width:min(350px,calc(100vw - 28px));pointer-events:none}
+#chat>*{pointer-events:auto;max-width:100%}
+#lobby,#game{padding-bottom:110px}
+.chatpanel{width:100%;height:min(420px,56vh,56dvh);display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line);border-radius:20px;box-shadow:0 18px 44px -14px rgba(20,5,30,.6);overflow:hidden}
+.chathead{display:flex;align-items:center;justify-content:space-between;padding:8px 8px 8px 16px;border-bottom:1px solid var(--line)}
+.chathead h3{font-size:20px}
+.msgs{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.msgs .msg{max-width:88%;align-self:flex-start;background:var(--bg);border-radius:14px;padding:6px 12px;overflow-wrap:anywhere;line-height:1.4}
+.msgs .msg.mine{align-self:flex-end;background:light-dark(#d9f2ee,#123d3a)}
+.msgs .who{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:800}
+.msgs .who .dot{width:10px;height:10px}
+.chatform{display:flex;gap:8px;padding:10px;border-top:1px solid var(--line)}
+.chatform input{flex:1 1 0;width:0}
+.chatform button{padding:0 16px;flex:none}
+.chatbar{display:flex;gap:8px;justify-content:flex-end}
+.chatbar button{white-space:nowrap;display:inline-flex;align-items:center;gap:8px;padding:0 16px;box-shadow:0 6px 18px -6px rgba(20,5,30,.55)}
+.chatbar button.alt{background:var(--panel);color:var(--ink);box-shadow:inset 0 0 0 2px var(--line),0 6px 18px -6px rgba(20,5,30,.55)}
+.chatbar button.live{background:var(--teal);color:light-dark(#fff,#06231f)}
+.chatbar svg{width:20px;height:20px;flex:none}
+.badge{background:var(--ink);color:var(--bg);border-radius:999px;min-width:22px;height:22px;padding:0 6px;display:inline-grid;place-items:center;font-size:13px}
+.voz{display:flex;gap:6px;overflow-x:auto;padding:4px;margin-right:-4px;scrollbar-width:none}
+.voz span.v{display:inline-flex;align-items:center;gap:6px;background:var(--panel);border:2px solid var(--line);border-radius:999px;padding:3px 10px 3px 6px;font-size:13px;font-weight:700;flex:none;max-width:220px}
+.voz .v .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.voz .v small{font-weight:600;color:var(--soft);white-space:nowrap}
+.voz .v.fala{border-color:var(--teal);box-shadow:0 0 0 2px var(--teal)}
+.peek{background:var(--ink);color:var(--bg);border-radius:14px;padding:8px 14px;font-size:14px;min-height:0;text-align:left;font-weight:600;overflow-wrap:anywhere}
+.seg{display:flex;flex-wrap:wrap;gap:8px}
+.seg button{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px var(--line)}
+.seg button[aria-pressed=true]{background:var(--teal);color:light-dark(#fff,#06231f);box-shadow:none}
+.toast{bottom:auto;top:20px;width:max-content;max-width:calc(100vw - 28px);text-align:center}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -183,6 +214,7 @@ label.check input{width:22px;height:22px;min-height:0;margin-top:3px;flex:none}
   <ul>
    <li>De 3 a 8 jogadores. Cada um escolhe um apelido e uma cor na sala de espera.</li>
    <li>Cada pessoa recebe 6 cartas (7 se forem só 3 jogadores). O baralho tem 250 cartas.</li>
+   <li>Quem cria a sala escolhe como todos conversam: por voz, por texto ou dos dois jeitos.</li>
    <li>O primeiro narrador é quem entrou primeiro na sala. Depois, a vez passa em ordem para o próximo.</li>
   </ul>
 
@@ -232,6 +264,7 @@ label.check input{width:22px;height:22px;min-height:0;margin-top:3px;flex:none}
     </div>
    </div>
    <div style="margin:0 0 22px"><p style="margin:0 0 8px"><b>Escolha sua cor</b></p><div class="swatches" id="swatches"></div></div>
+   <div style="margin:0 0 22px"><p style="margin:0 0 8px"><b>Chat da sala</b></p><div id="chatChoice"></div></div>
    <div id="hostBox" class="hidden" style="display:grid;gap:14px">
     <div class="actions"><button id="btnStart">Começar partida</button><span class="muted" id="startNote"></span></div>
     <p id="hostKeep" class="muted hidden" style="margin:0">A sala fica guardada neste aparelho: deixe esta página aberta até o fim da partida.</p>
@@ -272,6 +305,22 @@ label.check input{width:22px;height:22px;min-height:0;margin-top:3px;flex:none}
   <aside id="side" aria-label="Ranking"><h3>Ranking</h3><ol class="side-rank" id="players"></ol></aside>
  </main>
 </section>
+
+<aside id="chat" class="hidden" aria-label="Chat da sala">
+ <section id="chatPanel" class="chatpanel hidden" aria-label="Mensagens">
+  <div class="chathead"><h3>Chat da sala</h3><button class="ghost small" id="btnChatClose">Fechar</button></div>
+  <div class="msgs" id="msgs" role="log" aria-live="polite" tabindex="0"></div>
+  <form class="chatform" id="chatForm"><input id="chatInput" maxlength="200" autocomplete="off" placeholder="Escreva uma mensagem" aria-label="Mensagem"><button id="btnSend">Enviar</button></form>
+ </section>
+ <button id="peek" class="peek hidden"></button>
+ <div id="voz" class="voz hidden" tabindex="0" aria-label="Quem está na voz"></div>
+ <div class="chatbar">
+  <button id="btnVoice"></button>
+  <button id="btnVoiceLeave" class="alt" aria-label="Sair da voz" title="Sair da voz"><svg viewBox="0 0 24 24" fill="none" stroke="#e0453a" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  <button id="btnChat" class="alt" aria-expanded="false"></button>
+ </div>
+ <div id="vozAudio" hidden></div>
+</aside>
 
 <div id="overlay" class="hidden" role="dialog" aria-label="Carta ampliada"></div>
 <div id="toast" class="toast hidden" role="status"></div>
@@ -692,17 +741,17 @@ function serverDb(base){
  servidor público gratuito (0.peerjs.com) só para os aparelhos se encontrarem.
  A sala também fica salva no navegador de quem criou: se a página recarregar, ela volta.
  Para testes: ?peerhost=localhost&peerport=9000 usa outro servidor PeerJS. */
+const peerOpts=()=>{const q=new URLSearchParams(location.search),h=q.get('peerhost');return h?{host:h,port:+(q.get('peerport')||9000),path:q.get('peerpath')||'/',secure:q.get('peersecure')==='1'}:{}};
 function peerDb(whoAmI){
- const PREFIX='imaginaai-v1-';
- const opts=()=>{const q=new URLSearchParams(location.search),h=q.get('peerhost');return h?{host:h,port:+(q.get('peerport')||9000),path:q.get('peerpath')||'/',secure:q.get('peersecure')==='1'}:{}};
- const ROOM_RE=/^rooms\/([A-Z0-9]{4})$/, SUB_RE=/^rooms\/([A-Z0-9]{4})\/(seats|plays|votes)$/, DOC_RE=/^rooms\/([A-Z0-9]{4})\/(seats|plays|votes)\/([A-Za-z0-9_\-.~:@+]{1,150})$/;
+ const PREFIX='imaginaai-v1-', opts=peerOpts;
+ const ROOM_RE=/^rooms\/([A-Z0-9]{4})$/, SUB_RE=/^rooms\/([A-Z0-9]{4})\/(seats|plays|votes|chat|voice)$/, DOC_RE=/^rooms\/([A-Z0-9]{4})\/(seats|plays|votes|chat|voice)\/([A-Za-z0-9_\-.~:@+]{1,150})$/;
  const KEY=c=>'imaginaai:host:'+c;
  const err=(code)=>Object.assign(new Error(code),{code});
  const hosts=new Map();   // code -> sala guardada neste aparelho
  const links=new Map();   // code -> conexão com o aparelho que guarda a sala
  const listeners=new Map(); // code -> Set<{fn,onErr}>
  const emit=(code,b)=>(listeners.get(code)||[]).forEach(l=>l.fn(b));
- const bundleOf=st=>({room:st.doc,seats:st.seats,plays:st.plays,votes:st.votes});
+ const bundleOf=st=>({room:st.doc,seats:st.seats,plays:st.plays,votes:st.votes,chat:st.chat,voice:st.voice});
 
  // ----- quem guarda a sala -----
  function apply(st,op,p,data){
@@ -729,7 +778,7 @@ function peerDb(whoAmI){
  function host(code, st){
   return new Promise((ok,fail)=>{
    if(typeof Peer==='undefined') return fail(err('no_peer'));
-   const h={st:st||{doc:null,seats:{},plays:{},votes:{}},conns:new Set(),peer:null,ready:null};
+   const h={st:{doc:null,seats:{},plays:{},votes:{},chat:{},voice:{},...st},conns:new Set(),peer:null,ready:null};
    let tries=0;
    const giveUp=setTimeout(()=>{ if(!hosts.has(code)){ try{h.peer&&h.peer.destroy()}catch(e){} fail(err('no_peer')); } },45000);
    const start=()=>{
@@ -776,7 +825,7 @@ function peerDb(whoAmI){
   const gone=()=>{ // a sala não respondeu: trata como inexistente
    L.dead=true; links.delete(code);
    L.wait.forEach(w=>w.ok({gone:true})); L.wait.clear();
-   emit(code,{room:null,seats:{},plays:{},votes:{}});
+   emit(code,{room:null,seats:{},plays:{},votes:{},chat:{},voice:{}});
    try{L.peer&&L.peer.destroy()}catch(e){}
   };
   const connect=()=>{
@@ -869,6 +918,214 @@ $('#fan').innerHTML = [17,42,63,88,5].map((id,i)=>`<div class="card" style="tran
 
 function show(view){for(const v of ['home','lobby','game'])$('#'+v).classList.toggle('hidden',v!==view)}
 
+/* ================= chat da sala: texto e voz =================
+ Quem cria a sala escolhe, na sala de espera, voz, texto ou os dois (settings.chat).
+ Texto: um documento por jogador (rooms/CÓDIGO/chat/ID) com as últimas mensagens dele.
+ Voz: cada um que entra na voz abre um Peer próprio e publica o endereço em
+ rooms/CÓDIGO/voice/ID; os aparelhos ligam uns para os outros direto, por WebRTC.
+ O som nunca passa pelo aparelho que guarda a sala nem fica gravado. */
+const CHAT_MODES={ambos:'Voz e texto',voz:'Só voz',texto:'Só texto'};
+const MSG_KEEP=30, MSG_LEN=200;
+const VOICE_OK = !window.claude?.use && typeof Peer!=='undefined' && typeof RTCPeerConnection!=='undefined';
+const ICON={
+ mic:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>',
+ off:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M4 3l16 18"/></svg>',
+ msg:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H11l-5 4v-4H4z"/></svg>'};
+let chat={}, voice={};      // documentos da sala, por jogador
+let myMsgs=null;            // minhas mensagens; null = ainda carregando
+let seenAt=null, chatOpen=false, sending=Promise.resolve(), peekTimer=null;
+
+const chatMode = () => CHAT_MODES[room?.settings?.chat] ? room.settings.chat : 'ambos';
+const hasText = () => chatMode()!=='voz';
+const hasVoice = () => chatMode()!=='texto';
+const isPlayer = u => room?.phase==='lobby' ? !!seats[u] : !!room?.order?.includes(u);
+const chatNick = u => room?.nicks?.[u] || seats[u]?.nick || chat[u]?.nick || 'Jogador';
+const chatDot = u => { const c=room?.phase==='lobby'?seats[u]?.color:room?.colors?.[u]; return `<span class="dot" style="background:${validColor(c)?COLORS[c]:'#999'}"></span>`; };
+const cleanMsgs = d => (Array.isArray(d?.msgs)?d.msgs:[]).filter(m=>m&&typeof m.t==='string'&&Number.isFinite(m.at)).slice(-MSG_KEEP);
+const allMsgs = () => Object.keys(chat).flatMap(u=>(u===me&&myMsgs?myMsgs:cleanMsgs(chat[u])).map(m=>({...m,uid:u}))).sort((a,b)=>a.at-b.at||(a.uid<b.uid?-1:1));
+
+function chatReset(){ // ao entrar e ao sair de uma sala
+ voiceLeave(); chat={}; voice={}; myMsgs=null; seenAt=null; chatOpen=false; clearTimeout(peekTimer);
+ $('#peek').classList.add('hidden'); $('#chatInput').value=''; $('#msgs').innerHTML=''; $('#chat').classList.add('hidden');
+}
+function onChat(o){
+ chat=o;
+ // junta com o que já mandei, porque um aviso atrasado pode vir sem a última mensagem
+ const ids=new Set((myMsgs||[]).map(m=>m.i));
+ myMsgs=cleanMsgs(o[me]).filter(m=>!ids.has(m.i)).concat(myMsgs||[]).sort((a,b)=>a.at-b.at).slice(-MSG_KEEP);
+ const all=allMsgs(), last=all[all.length-1];
+ if(seenAt===null) seenAt=last?last.at:0; // o que já estava lá quando entrei não conta como novo
+ else if(last && last.uid!==me && last.at>seenAt && last.at>(onChat.peeked||0) && !chatOpen && hasText()){
+  onChat.peeked=last.at; $('#peek').textContent=`${chatNick(last.uid)}: ${last.t.slice(0,90)}`; $('#peek').classList.remove('hidden');
+  clearTimeout(peekTimer); peekTimer=setTimeout(()=>$('#peek').classList.add('hidden'),5000);
+ }
+ renderChat();
+}
+function sendMsg(t){
+ const c=code, all=allMsgs();
+ // hora sempre maior que a da última mensagem: o relógio dos aparelhos pode estar diferente
+ const m={i:randId(8),t:t.slice(0,MSG_LEN),at:Math.max(Date.now(),(all[all.length-1]?.at||0)+1)};
+ myMsgs=myMsgs.concat([m]).slice(-MSG_KEEP);
+ if(!chat[me]) chat={...chat,[me]:{uid:me}};
+ renderChat(true);
+ sending=sending.then(async()=>{
+  if(code!==c) return;
+  try{ await db.doc(`rooms/${c}/chat/${safeId(me)}`).set({uid:me,nick:nickEl.value.trim().slice(0,20)||chatNick(me),msgs:myMsgs}); }
+  catch(e){ if(code!==c) return; myMsgs=myMsgs.filter(x=>x.i!==m.i); if(!$('#chatInput').value) $('#chatInput').value=t; toast('Não consegui enviar a mensagem. Tente de novo.'); renderChat(); }
+ });
+}
+function renderChat(toEnd){
+ if(!code||!room) return;
+ const text=hasText(), voz=hasVoice()&&VOICE_OK;
+ if(V && !(voz && isPlayer(me))) voiceLeave();
+ if(!text) chatOpen=false;
+ const inVoice=Object.keys(voice).filter(isPlayer);
+ $('#chat').classList.toggle('hidden',!(text||voz));
+ // texto
+ $('#btnChat').classList.toggle('hidden',!text);
+ $('#chatPanel').classList.toggle('hidden',!chatOpen);
+ $('#btnChat').setAttribute('aria-expanded',chatOpen);
+ const all=allMsgs(), box=$('#msgs');
+ if(!text||chatOpen){ $('#peek').classList.add('hidden'); if(all.length) seenAt=Math.max(seenAt||0,all[all.length-1].at); }
+ const news=seenAt===null?0:all.filter(m=>m.uid!==me&&m.at>seenAt).length;
+ setHtml($('#btnChat'),`${ICON.msg}Chat${news?`<span class="badge" aria-label="${news} novas">${news>99?'99+':news}</span>`:''}`);
+ if(chatOpen){
+  const end=toEnd||box.scrollHeight-box.scrollTop-box.clientHeight<60;
+  setHtml(box, all.map(m=>`<div class="msg ${m.uid===me?'mine':''}">${m.uid===me?'':`<span class="who">${chatDot(m.uid)}${esc(chatNick(m.uid))}</span>`}${esc(m.t.slice(0,MSG_LEN))}</div>`).join('') || '<p class="muted" style="margin:auto;text-align:center">Nenhuma mensagem ainda.</p>');
+  if(end) box.scrollTop=box.scrollHeight;
+ }
+ $('#btnSend').disabled=$('#chatInput').disabled=!canWrite||!myMsgs;
+ // voz
+ $('#btnVoice').classList.toggle('hidden',!(voz&&isPlayer(me)&&canWrite));
+ $('#btnVoiceLeave').classList.toggle('hidden',!V);
+ $('#btnVoice').classList.toggle('live',!!V&&!V.muted&&!V.listen);
+ $('#btnVoice').classList.toggle('alt',!!V&&(V.muted||V.listen));
+ $('#btnVoice').disabled=!!V&&(!V.ready||V.listen);
+ setHtml($('#btnVoice'), !V ? `${ICON.mic}Entrar na voz` : !V.ready ? `${ICON.mic}Entrando…` : V.listen ? `${ICON.off}Só ouvindo` : V.muted ? `${ICON.off}Ligar mic` : `${ICON.mic}Silenciar`);
+ $('#voz').classList.toggle('hidden',!voz||!inVoice.length);
+ setHtml($('#voz'), inVoice.map(u=>{
+  const L=V?.links.get(u), v=voice[u];
+  const st = V&&u!==me&&!L?.ok ? (L?.tries>1?'sem conexão, tentando de novo':'conectando…') : v.listen ? 'só ouvindo' : v.muted ? 'mudo' : '';
+  return `<span class="v" data-v="${esc(u)}">${chatDot(u)}<span class="nm">${esc(chatNick(u))}${u===me?' (você)':''}</span>${st?`<small>${st}</small>`:''}</span>`;
+ }).join(''));
+}
+function setHtml(el,h){ if(el._h!==h){ el._h=h; el.innerHTML=h; } } // só mexe na tela quando muda
+function openChat(o){ chatOpen=o; renderChat(o); if(o && matchMedia('(hover:hover)').matches) $('#chatInput').focus(); }
+$('#btnChat').onclick=()=>openChat(!chatOpen);
+$('#btnChatClose').onclick=()=>{ openChat(false); $('#btnChat').focus(); };
+$('#peek').onclick=()=>openChat(true);
+$('#chatForm').onsubmit=e=>{ e.preventDefault(); const i=$('#chatInput'), t=i.value.trim(); if(!t||!myMsgs) return; i.value=''; sendMsg(t); };
+
+/* ----- escolha do criador, na sala de espera ----- */
+function renderChatChoice(host){
+ const m=chatMode(), no=!VOICE_OK;
+ setHtml($('#chatChoice'), (host
+  ? `<div class="seg" role="group" aria-label="Chat da sala">${Object.entries(CHAT_MODES).map(([k,n])=>`<button class="small" data-chat="${k}" aria-pressed="${k===m}">${n}</button>`).join('')}</div>`
+  : `<span>${CHAT_MODES[m]}</span> <span class="muted">(escolha de quem criou a sala)</span>`)
+  + (no&&m!=='texto'?'<p class="muted" style="margin:8px 0 0">O chat de voz não funciona aqui. Ele funciona no jogo aberto fora do claude.ai.</p>':''));
+}
+$('#chatChoice').addEventListener('click',e=>{
+ const k=e.target.closest('[data-chat]')?.dataset.chat; if(!k||k===chatMode()) return;
+ transact(r=>r.phase==='lobby'&&r.host===me?{...r,settings:{...r.settings,chat:k}}:null);
+});
+
+/* ----- voz ----- */
+let V=null; // {peer,pid,stream,muted,listen,ready,links:Map(uid->{pid,call,ok,at,since,tries,audio}),pending,timer,meters}
+const voiceRef = c => db.doc(`rooms/${c}/voice/${safeId(me)}`);
+function voicePublish(){ const v=V; if(!v?.pid) return; voiceRef(v.code).set({uid:me,pid:v.pid,muted:v.muted,listen:v.listen,at:Date.now()}).catch(()=>{ if(V===v) toast('Não consegui avisar a sala que você está na voz.'); }); }
+async function voiceJoin(){
+ if(V||!VOICE_OK) return;
+ const v=V={code,peer:null,pid:null,stream:null,muted:false,listen:false,ready:false,links:new Map(),pending:[],timer:0,meters:new Map(),ctx:null,level:0};
+ renderChat();
+ try{ v.ctx=new (window.AudioContext||window.webkitAudioContext)(); v.ctx.resume?.().catch(()=>{}); }catch(e){}
+ let stream=null;
+ try{ stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}}); }
+ catch(e){
+  // sem microfone (negado, ausente ou página sem https): entra só para ouvir, com uma faixa muda
+  try{ stream=v.ctx.createMediaStreamDestination().stream; v.listen=true; }catch(x){}
+  if(V===v) toast(!stream ? 'Este navegador não permite o chat de voz.' : e?.name==='NotAllowedError' ? 'Microfone bloqueado: você entrou só para ouvir. Para falar, libere o microfone no navegador, saia da voz e entre de novo.' : 'Não achei um microfone: você entrou só para ouvir.');
+ }
+ if(V!==v){ stream?.getTracks().forEach(t=>t.stop()); return; } // saiu enquanto o navegador pedia permissão
+ if(!stream){ voiceLeave(); renderChat(); return; }
+ v.stream=stream; if(!v.listen) meter(v,me,stream);
+ const peer=v.peer=new Peer(peerOpts());
+ const slow=setTimeout(()=>{ if(V===v&&!v.ready){ toast('Não consegui conectar a voz. Tente de novo.'); voiceLeave(); renderChat(); } },20000);
+ peer.on('open',id=>{ if(V!==v) return; clearTimeout(slow); v.pid=id; v.ready=true; voicePublish(); voiceSync(); renderChat(); });
+ peer.on('call',c=>{ v.pending.push({c,at:Date.now()}); c.on('close',()=>{v.pending=v.pending.filter(p=>p.c!==c)}); voiceSync(); });
+ peer.on('disconnected',()=>{ setTimeout(()=>{ if(V===v&&!peer.destroyed) try{peer.reconnect()}catch(e){} },1500); });
+ peer.on('error',e=>{
+  if(V!==v) return;
+  if(e.type==='peer-unavailable'){ // a pessoa fechou a página sem sair da voz: tira da lista
+   for(const [u,L] of v.links) if(!L.ok && String(e.message).includes(L.pid)){ dropLink(v,u); if(voice[u]?.pid===L.pid) db.doc(`rooms/${v.code}/voice/${safeId(u)}`).delete().catch(()=>{}); }
+  } else if(!v.ready){ clearTimeout(slow); toast('Não consegui conectar a voz. Tente de novo.'); voiceLeave(); renderChat(); }
+ });
+ v.timer=setInterval(()=>{ showLevels(v); if(++v.level%20===0) voiceSync(); },150);
+}
+function voiceLeave(){
+ const v=V; if(!v) return; V=null;
+ clearInterval(v.timer);
+ for(const u of [...v.links.keys()]) dropLink(v,u);
+ v.stream?.getTracks().forEach(t=>t.stop());
+ if(v.pid) voiceRef(v.code).delete().catch(()=>{});
+ try{v.peer?.destroy()}catch(e){} try{v.ctx?.close()}catch(e){}
+}
+function dropLink(v,u){ const L=v.links.get(u); if(!L) return; v.links.delete(u); v.meters.delete(u); const c=L.call; L.call=null; try{c?.close()}catch(e){} L.audio?.remove(); }
+function useCall(v,u,L,c){
+ const old=L.call; L.call=c; L.ok=false; L.at=Date.now(); L.tries++;
+ try{old?.close()}catch(e){} L.audio?.remove(); L.audio=null; v.meters.delete(u);
+ const mine=()=>V===v&&L.call===c;
+ c.on('stream',s=>{
+  if(!mine()||L.audio) return;
+  const a=L.audio=document.createElement('audio'); a.autoplay=true; a.setAttribute('playsinline',''); a.srcObject=s; $('#vozAudio').append(a);
+  // alguns navegadores só tocam depois de um toque na tela
+  a.play().catch(()=>addEventListener('pointerdown',()=>a.play().catch(()=>{}),{once:true}));
+  meter(v,u,s);
+ });
+ const lost=()=>{ if(!mine()) return; L.call=null; L.ok=false; L.audio?.remove(); L.audio=null; v.meters.delete(u); renderChat(); };
+ c.on('close',lost); c.on('error',lost);
+ return ()=>{ const pc=c.peerConnection; if(!pc) return; const st=()=>{ if(!mine()) return; const s=pc.connectionState; if(s==='connected'){ L.ok=true; L.tries=0; renderChat(); } else if(s==='failed'){ try{c.close()}catch(e){} lost(); } }; pc.addEventListener('connectionstatechange',st); st(); };
+}
+// deixa uma ligação com cada pessoa que está na voz; roda a cada mudança e a cada 3 segundos
+function voiceSync(){
+ const v=V; if(!v?.ready||!room) return;
+ const now=Date.now(), others=Object.keys(voice).filter(u=>u!==me&&isPlayer(u)&&typeof voice[u].pid==='string');
+ if(voice[me]?.pid!==v.pid && now-(v.pub||0)>5000 && !v.peer.disconnected){ if(v.pub) voicePublish(); v.pub=now; } // alguém tirou meu endereço por engano
+ for(const [u,L] of [...v.links]) if(!others.includes(u)||voice[u].pid!==L.pid) dropLink(v,u);
+ for(const u of others) if(!v.links.has(u)) v.links.set(u,{pid:voice[u].pid,call:null,ok:false,at:0,since:now,tries:0,audio:null});
+ // só atende quem está na lista da sala
+ v.pending=v.pending.filter(p=>{
+  const u=others.find(x=>voice[x].pid===p.c.peer);
+  if(!u){ if(now-p.at<15000) return true; try{p.c.close()}catch(e){} return false; }
+  const L=v.links.get(u);
+  if(L.call&&!L.ok&&L.out&&v.pid<L.pid){ try{p.c.close()}catch(e){} return false; } // os dois ligaram juntos: vale a ligação do menor
+  const after=useCall(v,u,L,p.c); L.out=false; p.c.answer(v.stream); after(); return false;
+ });
+ // quem tem o menor endereço liga; o outro só liga se a chamada não chegar
+ for(const u of others){
+  const L=v.links.get(u);
+  if(L.ok||(L.call&&now-L.at<15000)||(!L.call&&L.tries&&now-L.at<3000)||(v.pid>L.pid&&now-Math.max(L.since,L.at)<10000)||v.peer.disconnected) continue;
+  const c=v.peer.call(L.pid,v.stream); if(!c) continue;
+  const after=useCall(v,u,L,c); L.out=true; after();
+ }
+ renderChat();
+}
+function meter(v,u,stream){ try{ const a=v.ctx.createAnalyser(); a.fftSize=512; v.ctx.createMediaStreamSource(stream).connect(a); v.meters.set(u,{a,b:new Uint8Array(a.fftSize),until:0}); }catch(e){} }
+function showLevels(v){
+ const now=Date.now(), on=new Set();
+ for(const [u,m] of v.meters){ m.a.getByteTimeDomainData(m.b); let s=0; for(const x of m.b) s+=(x-128)**2; if(Math.sqrt(s/m.b.length)>3) m.until=now+400; if(m.until>now&&!(u===me&&v.muted)) on.add(u); }
+ document.querySelectorAll('#voz [data-v]').forEach(e=>e.classList.toggle('fala',on.has(e.dataset.v)));
+}
+let voiceFirst=true;
+function onVoice(o){
+ voice=o;
+ // endereço que sobrou de antes de recarregar a página
+ if(voiceFirst){ voiceFirst=false; if(o[me]&&!V) voiceRef(code).delete().catch(()=>{}); }
+ voiceSync(); renderChat();
+}
+$('#btnVoice').onclick=()=>{ if(!V) return void voiceJoin(); if(V.listen||!V.ready) return; V.muted=!V.muted; V.stream.getAudioTracks().forEach(t=>t.enabled=!V.muted); voicePublish(); renderChat(); };
+$('#btnVoiceLeave').onclick=()=>{ voiceLeave(); renderChat(); };
+addEventListener('pagehide',()=>{ voiceLeave(); });
+
 /* ================= conexão ================= */
 async function boot(hot){
  show('home');
@@ -923,7 +1180,7 @@ $('#btnCreate').onclick = async()=>{
    c=null;
   }
   if(!c) throw new Error('sem código');
-  await roomRef(c).set({code:c,host:me,phase:'lobby',seed:randId(12),game:randId(8),settings:{bonusAlways:true},created:Date.now()});
+  await roomRef(c).set({code:c,host:me,phase:'lobby',seed:randId(12),game:randId(8),settings:{bonusAlways:true,chat:VOICE_OK?'ambos':'texto'},created:Date.now()});
   await db.doc(`rooms/${c}/seats/${safeId(me)}`).set({uid:me,nick,at:Date.now(),color:0});
   await enter(c);
  }catch(e){ $('#homeErr').textContent = e?.code==='quota_exceeded' ? 'O banco de dados do jogo está cheio. Avise quem publicou a página.' : 'Não consegui criar a sala. Tente de novo.'; }
@@ -955,18 +1212,23 @@ $('#joinCode').addEventListener('keydown',e=>{if(e.key==='Enter')$('#btnJoin').c
 
 async function enter(c, quiet){
  unsubs.forEach(f=>f()); unsubs=[]; room=null; seats={}; plays={}; votes={}; sel=[]; lastKey='';
- code=c; store('devaneio:sala',c);
+ code=c; store('devaneio:sala',c); chatReset(); voiceFirst=true; unsubs.push(chatReset);
  let loaded=false;
  const t=setTimeout(()=>{if(!loaded)toast('A sala está demorando para carregar…')},10000);
  unsubs.push(roomRef(c).onSnapshot(s=>{
   if(!s.metadata?.fromCache){loaded=true;clearTimeout(t)}
   if(!s.exists){ if(!s.metadata?.fromCache){ if(!quiet) toast('Essa sala não existe mais.'); leave(true);} return; }
-  room=s.data(); render(); maybeAdvance();
+  const next=s.data(), same=room&&JSON.stringify(room)===JSON.stringify(next);
+  room=next; if(!same) render(); voiceSync(); renderChat(); maybeAdvance();
  },e=>{clearTimeout(t);toast('Perdi a conexão com a sala.')}));
- const col=(name,target)=>db.collection(`rooms/${c}/${name}`).onSnapshot(q=>{
-  const o={}; q.docs.forEach(d=>{const v=d.data(); if(v&&v.uid!==undefined) o[v.uid]=v}); target(o); render(); maybeAdvance();
+ const listen=(name,target)=>db.collection(`rooms/${c}/${name}`).onSnapshot(q=>{
+  const o={}; q.docs.forEach(d=>{const v=d.data(); if(v&&v.uid!==undefined) o[v.uid]=v}); target(o);
  },()=>{});
- unsubs.push(col('seats',o=>seats=o), col('plays',o=>plays=o), col('votes',o=>votes=o));
+ const col=(name,target)=>{ let old='';
+  return listen(name,o=>{ // mensagens do chat também avisam aqui: só redesenha se este dado mudou
+   const now=JSON.stringify(o), same=now===old; old=now; target(o); if(!same){ render(); renderChat(); } maybeAdvance();
+  }); };
+ unsubs.push(col('seats',o=>seats=o), col('plays',o=>plays=o), col('votes',o=>votes=o), listen('chat',onChat), listen('voice',onVoice));
 }
 function leave(silent){
  unsubs.forEach(f=>f()); unsubs=[];
@@ -1026,6 +1288,7 @@ function renderLobby(){
  const mySeat=seats[me], taken=list.filter(p=>p.uid!==me).map(p=>p.color);
  $('#swatches').innerHTML = mySeat ? COLORS.map((c,i)=>`<button class="sw ${mySeat.color===i?'on':''}" style="background:${c}" data-color="${i}" ${taken.includes(i)?'disabled':''} aria-label="${CNAMES[i]}${taken.includes(i)?' (já escolhida)':''}" aria-pressed="${mySeat.color===i}" title="${CNAMES[i]}"></button>`).join('') : '<span class="muted">Você está só olhando esta sala.</span>';
  $('#lobbyList').innerHTML=list.map((p,i)=>`<li><span class="dot" style="background:${COLORS[validColor(p.color)?p.color:0]}"></span><span class="nm">${esc(p.nick)}${p.uid===me?' <span class="muted">(você)</span>':''}${p.uid===room.host?' <span class="muted">· criou a sala</span>':''}</span>${host&&p.uid!==me?`<button class="ghost small" data-kick="${esc(p.uid)}">Remover</button>`:''}</li>`).join('') || '<li class="muted">Ninguém ainda.</li>';
+ renderChatChoice(host);
  $('#hostBox').classList.toggle('hidden',!host);
  $('#hostKeep').classList.toggle('hidden',!db?.createRoom);
  $('#guestWait').classList.toggle('hidden',host);

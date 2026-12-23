@@ -14,6 +14,15 @@ O jogo inteiro está em um único arquivo, `index.html`: regras, interface e as 
   - **Servidor próprio (`server.js`):** quando a página é aberta pelo `server.js` (no seu computador ou no Render).
   - **claude.ai:** aberto como artifact no claude.ai, usa o banco de dados de artifacts (capability `db`), como antes.
 
+## Chat de voz e de texto
+
+Na sala de espera, quem criou a sala escolhe **Voz e texto** (padrão), **Só voz** ou **Só texto**. Os botões ficam no canto de baixo da tela, na sala de espera e durante a partida.
+
+- **Texto:** cada mensagem tem até 200 letras, e a sala guarda as últimas 30 de cada pessoa. Quem está assistindo também pode escrever.
+- **Voz:** só para jogadores da partida. Cada um toca em **Entrar na voz** e libera o microfone; dá para silenciar ou sair quando quiser. Quem não liberar o microfone entra só para ouvir. O som vai direto de um aparelho para o outro (WebRTC, com o PeerJS) e o jogo não grava nada.
+- O microfone só funciona em endereço `https://` (como o do GitHub Pages) ou em `localhost`. Em algumas redes a voz pode não conectar, pelo mesmo motivo da conexão direta explicado abaixo.
+- No modo servidor próprio, a voz também usa o servidor público do PeerJS para os aparelhos se encontrarem. No claude.ai só há chat de texto.
+
 ## Jogar pelo GitHub Pages (conexão direta)
 
 1. No GitHub, abra o repositório e vá em **Settings > Pages**.
