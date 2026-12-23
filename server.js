@@ -27,18 +27,21 @@ const ROOM_TTL = (Number(process.env.ROOM_TTL_H) || 48) * 3600e3;
 const MAX_BODY = 256 * 1024;
 const INDEX = path.join(__dirname, 'index.html');
 
-// Caminhos aceitos: rooms/CODE  ou  rooms/CODE/(seats|plays|votes)/ID
+// Caminhos aceitos: rooms/CODE  ou  rooms/CODE/(seats|plays|votes|chat|voice)/ID
 const ROOM_RE = /^rooms\/([A-Z0-9]{4})$/;
-const SUB_RE = /^rooms\/([A-Z0-9]{4})\/(seats|plays|votes)$/;
-const DOC_RE = /^rooms\/([A-Z0-9]{4})\/(seats|plays|votes)\/([A-Za-z0-9_\-.~:@+]{1,150})$/;
-const SUBS = ['seats', 'plays', 'votes'];
+const SUB_RE = /^rooms\/([A-Z0-9]{4})\/(seats|plays|votes|chat|voice)$/;
+const DOC_RE = /^rooms\/([A-Z0-9]{4})\/(seats|plays|votes|chat|voice)\/([A-Za-z0-9_\-.~:@+]{1,150})$/;
+const SUBS = ['seats', 'plays', 'votes', 'chat', 'voice'];
 
 /* ---------- armazenamento ---------- */
 // rooms[CODE] = { doc: {...}|null, seats:{id:{...}}, plays:{...}, votes:{...}, touched: ms }
 let rooms = Object.create(null);
 try {
   const raw = JSON.parse(fs.readFileSync(DATA_FILE, 'utf8'));
-  for (const [c, r] of Object.entries(raw || {})) if (/^[A-Z0-9]{4}$/.test(c)) rooms[c] = r;
+  for (const [c, r] of Object.entries(raw || {})) if (/^[A-Z0-9]{4}$/.test(c)) {
+    rooms[c] = r;
+    for (const k of SUBS) r[k] ||= {}; // salas salvas antes de existir o chat
+  }
   console.log(`Carreguei ${Object.keys(rooms).length} sala(s) de ${DATA_FILE}`);
 } catch (e) { if (e.code !== 'ENOENT') console.error('Não consegui ler', DATA_FILE, e.message); }
 
@@ -67,7 +70,7 @@ function roomOf(code, create) {
   let r = rooms[code];
   if (!r && create) {
     if (Object.keys(rooms).length >= MAX_ROOMS) { cleanup(); if (Object.keys(rooms).length >= MAX_ROOMS) return null; }
-    r = rooms[code] = { doc: null, seats: {}, plays: {}, votes: {}, touched: Date.now() };
+    r = rooms[code] = { doc: null, seats: {}, plays: {}, votes: {}, chat: {}, voice: {}, touched: Date.now() };
   }
   return r;
 }
@@ -76,7 +79,7 @@ function roomOf(code, create) {
 const watchers = new Map(); // code -> Set<res>
 function bundle(code) {
   const r = rooms[code];
-  return { room: r ? r.doc : null, seats: r ? r.seats : {}, plays: r ? r.plays : {}, votes: r ? r.votes : {} };
+  return { room: r ? r.doc : null, ...Object.fromEntries(SUBS.map(k => [k, r ? r[k] : {}])) };
 }
 function notify(code) {
   const set = watchers.get(code); if (!set) return;
