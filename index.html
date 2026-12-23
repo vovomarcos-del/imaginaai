@@ -91,7 +91,8 @@ header.bar .wrap{display:flex;gap:14px;align-items:center;justify-content:space-
 label.check{display:flex;gap:10px;align-items:flex-start;cursor:pointer}
 label.check input{width:22px;height:22px;min-height:0;margin-top:3px;flex:none}
 
-#game main{padding-top:18px;padding-bottom:40px;display:grid;gap:18px;grid-template-columns:280px minmax(0,1fr);align-items:start}
+#game main{padding-top:18px;padding-bottom:40px;display:grid;gap:18px;grid-template-columns:minmax(0,1fr) 280px;align-items:start}
+#game main>#side{order:2} /* ranking à direita no computador */
 #game .col{display:grid;gap:18px}
 #side{order:-1;position:sticky;top:12px;background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:16px}
 #side h3{font-size:22px;margin-bottom:10px}
@@ -108,7 +109,7 @@ label.check input{width:22px;height:22px;min-height:0;margin-top:3px;flex:none}
 .side-rank .pts{font-weight:800;font-size:18px;text-align:right}
 .side-rank .gain{font-weight:800;color:var(--teal);font-size:13px}
 .side-rank button{min-height:32px;width:32px;padding:0;font-size:16px}
-@media(max-width:900px){#game main{grid-template-columns:minmax(0,1fr)}#side{position:static}}
+@media(max-width:900px){#game main{grid-template-columns:minmax(0,1fr)}#side{position:static}#game main>#side{order:-1}}
 .swatches{display:flex;flex-wrap:wrap;gap:10px}
 .invite{display:flex;gap:18px;align-items:center;flex-wrap:wrap;margin:4px 0 24px}
 .qr{background:#fff;padding:8px;border-radius:14px;width:168px;height:168px;flex:none;box-shadow:0 0 0 1px var(--line)}
@@ -970,7 +971,7 @@ async function enter(c, quiet){
 function leave(silent){
  unsubs.forEach(f=>f()); unsubs=[];
  if(code && room?.phase==='lobby' && seats[me] && !silent) db.doc(`rooms/${code}/seats/${safeId(me)}`).delete().catch(()=>{});
- code=null; room=null; store('devaneio:sala',''); if(location.hash) history.replaceState(null,'',location.pathname);
+ code=null; room=null; store('devaneio:sala',''); if(location.hash) history.replaceState(null,'',location.pathname+location.search);
  show('home');
 }
 $('#btnLeave1').onclick=()=>leave(); $('#btnLeave2').onclick=()=>leave();
