@@ -84,7 +84,7 @@ def _(c):
 @cena(97)  # âncora + raposa: o sono ancorado
 def _(c):
     c.camera((0, -9.8, 1.8), (0, 0, 2.9), 52); clima(c, 'floresta-noite', chave=(-60, 42), luz=1.2); xadrez(c, '#cfe2d4', '#1f423a'); ancora('chumbo').rz(28).ry(-14).poe(.55, .7, -.12, 1.25); r = raposa('deitado'); r.rz(-72).ry(-10).poe(-.55, 1.2, 4.35, 2.4); corrente([(.03, .42, 2.28), (.12, .7, 2.9), (-.2, 1.0, 3.5), (-.35, 1.2, 4.5)], .045).poe(); halo(c, -.5, 2, 4.9, 2.4, '#ffd890', .22); c.ponto(-.8, -.6, 5.2, 'chama', 90, .5)
-    gente('sentado', 'coral', cabelo='coque').poe(1.35, .35, .55, 1.0, rz=-10); [nuvem(1.0, '#cfe8dc', i).poe(x, y, z, e) for i, (x, y, z, e) in enumerate(((-1.7, 1.6, 4.5, .9), (.7, 1.9, 4.8, .8), (-.5, 2.2, 5.6, .7)))]; estrelas3d(c, 24, ((-6, 6), (8, 13), (3, 12)), (.05, .16)); vagalumes(c, 30, ((-4, 4), (-2, 6), (.3, 6)))
+    gente('apontando', 'coral', cabelo='coque').poe(1.62, -.2, 0, 1.05, rz=152); [nuvem(1.0, '#cfe8dc', i).poe(x, y, z, e) for i, (x, y, z, e) in enumerate(((-1.7, 1.6, 4.5, .9), (.7, 1.9, 4.8, .8), (-.5, 2.2, 5.6, .7)))]; estrelas3d(c, 24, ((-6, 6), (8, 13), (3, 12)), (.05, .16)); vagalumes(c, 30, ((-4, 4), (-2, 6), (.3, 6)))
 
 @cena(98)  # bicicleta + relógio: pedalando contra o tempo
 def _(c):
@@ -159,7 +159,7 @@ def _(c):
 @cena(109)  # âncora + xícara: chá em porto seguro
 def _(c):
     c.camera((0, -11, .9), (0, 0, -.35), 54); clima(c, 'pessego', sol=(-24, 9), chave=(-70, 34)); corte_mar(c, '#2fa39c', '#1a5f74', frente=-2.4, claro='#b8f0dc'); xicara('coral', 'branco', '#8a4a22', pires=False, r=.5).poe(.1, .5, -.95, 2.9); corrente([(1.4, .3, -.3), (1.35, .0, -1.2), (.8, -.4, -1.9), (.75, -.6, -2.6)], .06, 'ouro').poe(); ancora('carmim').rz(20).ry(10).poe(.55, -.6, -4.45, .95)
-    fumaca([(0, .6, 1.2), (-.2, .8, 2.2), (.3, 1, 3.3), (-.1, 1.4, 4.4)], .12, .5, '#fff4ea', 14).poe(); passaro('branco', 'cinza', 'pousado', bico='laranja').rz(40).poe(-1.2, .3, 1.06, 1.3); [peixe(k, 'creme').rz(r).poe(x, y, z, e) for k, r, x, y, z, e in (('coral', -75, -1.6, .2, -2.4, 1.0), ('amarelo', -70, -2.2, .8, -3.2, .8), ('laranja', 80, 2.4, .4, -3.0, .8), ('coral', -78, -.9, 1, -3.7, .7))]
+    fumaca([(0, .6, 1.2), (-.2, .8, 2.2), (.3, 1, 3.3), (-.1, 1.4, 4.4)], .12, .5, '#fff4ea', 14).poe(); passaro('branco', 'cinza', 'pousado', bico='laranja').rz(40).poe(-1.35, .5, .90, 1.3); [peixe(k, 'creme').rz(r).poe(x, y, z, e) for k, r, x, y, z, e in (('coral', -75, -1.6, .2, -2.4, 1.0), ('amarelo', -70, -2.2, .8, -3.2, .8), ('laranja', 80, 2.4, .4, -3.0, .8), ('coral', -78, -.9, 1, -3.7, .7))]
     esfera((9, 4, .8), '#e8d8a8', 'terra', 40).poe(0, 1.4, -5.75); [alga(1.5, '#3f8a5a', i).poe(x, y, -5.0, e) for i, (x, y, e) in enumerate(((-2.4, 1, 1.1), (2.9, 1.2, 1.3), (-1.7, 1.8, .8), (3.4, .6, .9)))]; [coral_(.9, k, i).poe(x, y, -4.95, .8) for i, (k, x, y) in enumerate((('coral', -.6, .9), ('rosa', 2.2, .6)))]; c.ponto(0, -5, -2.8, '#e8fff4', 420, 1.)
 
 @cena(110)  # bicicleta + cervo: o reflexo conta outra história

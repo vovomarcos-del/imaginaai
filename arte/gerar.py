@@ -3,6 +3,7 @@
 
   python gerar.py previa 0-14 saida.jpg      folha de prévias (rápida, para conferir)
   python gerar.py final 0-249 ../cartas      imagens finais em webp (pula as que já existem)
+  python gerar.py folhas ../cartas ../docs/cartas   folhas com todas as cartas prontas
 """
 import sys, os, time, traceback, importlib, glob
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -53,7 +54,23 @@ def final(lista, saida, larg=600, am=28, W2=800):
         try: salva(carta(n, larg, am, W2), saida, n); print(n, round(time.time() - t, 1), flush=True)
         except Exception as e: print(n, 'ERRO', repr(e)[:200], [(os.path.basename(x.filename), x.lineno) for x in traceback.extract_tb(e.__traceback__)[-3:]], flush=True)
 
+def folha(lista, cartas, saida, col=8, L=240, m=18):
+    """folha com várias cartas prontas e o número que elas têm no jogo (de 1 a 250)"""
+    from PIL import Image, ImageDraw, ImageFont
+    H = L * 3 // 2; pe = 30; lin_ = -(-len(lista) // col); f = Image.new('RGB', (col * (L + m) + m, lin_ * (H + pe + m) + m), '#efe5d8'); d = ImageDraw.Draw(f); fonte = ImageFont.load_default(20)
+    masc = Image.new('L', (L * 2, H * 2)); ImageDraw.Draw(masc).rounded_rectangle((0, 0, L * 2 - 1, H * 2 - 1), 28, fill=255); masc = masc.resize((L, H))
+    for i, n in enumerate(lista):
+        x, y = m + i % col * (L + m), m + i // col * (H + pe + m)
+        f.paste(Image.open(os.path.join(cartas, 'p', f'{n:03d}.webp')).convert('RGB').resize((L, H), Image.LANCZOS), (x, y), masc); d.text((x + L // 2, y + H + 6), str(n + 1), '#4a3558', fonte, anchor='ma')
+    f.save(saida, quality=86, optimize=True)
+
+def folhas(cartas, saida, por=32):
+    os.makedirs(saida, exist_ok=True); todas = list(range(250))
+    for i in range(0, 250, por): folha(todas[i:i + por], cartas, os.path.join(saida, f'cartas-{i // por + 1}.jpg'))
+
 if __name__ == '__main__':
-    carrega(); modo, quais, saida = sys.argv[1:4]
+    modo, quais, saida = sys.argv[1:4]
+    if modo == 'folhas': folhas(quais, saida); sys.exit()
+    carrega()
     if modo == 'previa': previa(ids(quais), saida, col=int(sys.argv[4]) if len(sys.argv) > 4 else 5)
     else: final(ids(quais), saida)

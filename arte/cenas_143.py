@@ -88,7 +88,7 @@ def _(c):
 @cena(156)  # cadeado + pássaro: a casa dos pássaros-chaveiros
 def _(c):
     c.camera((.2, -10, 1.7), (0, 0, 2.8), 53); clima(c, 'azul-claro', chave=(-116, 42)); mar(c, '#5a9fc8', 'marespelho'); cadeado('latao', False, 1.75).rz(12).poe(.2, 2.6, -.25, 1.0); cor_ = [('coral', 'creme'), ('amarelo', 'creme'), ('cobalto', 'branco'), ('carmim', 'creme'), ('turquesa', 'creme')]; passaro('coral', 'creme').rz(20).poe(.29, 2.02, .92, 1.0)
-    [passaro(k, k2, 'pousado').rz(r).poe(x, y, z, 1.15) for (k, k2), r, x, y, z in ((cor_[1], 30, -.55, 2.5, 2.02), (cor_[2], -40, 1.0, 2.7, 2.02), (cor_[4], 24, .22, 2.6, 3.42))]; [passaro(k, k2, p).rz(r).rx(8).poe(x, y, z, 1.25) and chave_(ck).ry(90).rz(r + 90).poe(x + dx, y - .1, z - .10, .85) for (k, k2), p, r, x, y, z, ck, dx in ((cor_[3], 'voando', 72, -2.3, 1.8, 4.3, 'ouro', .35), (cor_[0], 'planando', -75, 2.7, 2.6, 5.0, 'prata', -.35), (cor_[1], 'abaixo', 66, -1.2, 3.4, 6.2, 'cobre', .35))]
+    [passaro(k, k2, 'pousado').rz(r).poe(x, y, z, 1.15) for (k, k2), r, x, y, z in ((cor_[1], 30, -.55, 2.5, 1.92), (cor_[2], -40, 1.0, 2.62, 1.92), (cor_[4], 24, .22, 2.6, 3.42))]; [passaro(k, k2, p).rz(r).rx(8).poe(x, y, z, 1.25) and chave_(ck).ry(90).rz(r + 90).poe(x + dx, y - .1, z - .10, .85) for (k, k2), p, r, x, y, z, ck, dx in ((cor_[3], 'voando', 72, -2.3, 1.8, 4.3, 'ouro', .35), (cor_[0], 'planando', -75, 2.7, 2.6, 5.0, 'prata', -.35), (cor_[1], 'abaixo', 66, -1.2, 3.4, 6.2, 'cobre', .35))]
     nuvens3d(c, [(-5, 18, 4.2, 6), (6, 22, 6.6, 6)]); [flor('lotus', .06, k, r=.28).poe(x, y, .01) for k, x, y in (('branco', -1.9, -.3), ('rosa', 2.0, -.4), ('branco', 1.3, -1.4))]; [junco(12, 1.1, '#5f8a5a', i).poe(x, y, 0) for i, (x, y) in enumerate(((3.0, 1.6), (-3.2, 2.4)))]
 
 @cena(157)  # broto + raposa: a raposa que virou jardim
@@ -119,9 +119,9 @@ def _(c):
 
 @cena(162)  # rei + gaiola: xeque
 def _(c):
-    c.camera((0, -10, 1.6), (0, 0, 2.7), 53); clima(c, 'noite-ciano', chave=(-60, 38), luz=1.15); gramado(c, '#2f7068', '#1f5450', relevo(1.5, plano=4), n=7000, alto=.15); gaiola(1.45, 4.3, 'latao', False, 22).poe(.45, 2.6, 0); rei_xadrez('marfim', 2.6).poe(.45, 2.6, .10, 1.0); cadeado('ouro', False, .30).poe(.45, 1.02, .62); c.ponto(.45, .6, 3.0, '#e8ffff', 60, .4)
-    for i, (x, y, r) in enumerate(((-1.35, .5, 12), (-.55, -.25, -6), (.45, -.55, 0), (1.45, -.2, 8), (2.25, .6, -10))): rei_xadrez('#2f3a4a' if i != 1 else '#c8453f', 1.05, peca='peao').ry(r * .5).poe(x, y, chaoz(c, x, y), 1.0)
-    chave_('ouro').rx(0).ry(90).poe(-1.0, -.35, 1.12, .95); lua_cheia(.8).poe(-2.7, 14, 8.6); halo(c, -2.7, 14.4, 8.6, 2.4, '#e0ffff', .45); gente('segurando', 'amarelo', item='balao', citem='carmim', cabelo='longo', ccab='cab_ruivo').poe(-2.05, -1.2, chaoz(c, -2.05, -1.2), .95, rz=140); [torre(3.2, .55, '#4a6a7a', 'carmim').poe(x, y, chaoz(c, x, y) - .1, e) for x, y, e in ((-5, 14, 1.0), (5.5, 17, 1.2))]
+    c.camera((0, -10, 1.5), (0, 0, 2.65), 52); clima(c, 'noite-ciano', chave=(-60, 36), luz=1.2); xadrez(c, '#c4ebe6', '#1c5866', 1.15); M = em(c, .5, .385, 30); lua_cheia(5.6, '#f2f6e4').poe(*M); halo(c, M[0], M[1] + .6, M[2], 10.5, '#c8f4f0', .40)
+    gaiola(1.45, 4.3, 'latao', False, 18).poe(0, 1.6, 0); rei_xadrez('marfim', 2.7).poe(0, 1.6, .10); cadeado('ouro', False, .32).poe(0, .02, .62); c.ponto(-1.8, -2.4, 3.6, '#fff0d8', 300, .6); passaro('coral', 'creme', crista=True).poe(.12, 1.6, 4.32, 1.7, rz=52); chave_('ouro').rz(20).poe(.55, 1.10, 4.02, .92)
+    [rei_xadrez('#2a3c58' if i != 1 else '#d0483c', 1.15, peca='peao').ry(r * .5).poe(x, y, 0) for i, (x, y, r) in enumerate(((-1.85, -.2, 14), (-1.0, -1.0, -8), (.15, -1.3, 0), (1.25, -.95, 9), (2.05, -.1, -12)))]
 
 @cena(163)  # ovelha + sino: contar ovelhas em alto-mar
 def _(c):

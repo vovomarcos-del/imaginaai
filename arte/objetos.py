@@ -508,6 +508,10 @@ def coracao_(r=.3, cor='carmim', ac='polido', e=.5):
     t = np.linspace(0, 2 * math.pi, 73); x = np.sin(t) ** 3; z = (13 * np.cos(t) - 5 * np.cos(2 * t) - 2 * np.cos(3 * t) - np.cos(4 * t)) / 16
     u = np.linspace(0, 1, 16) ** .8; U, X = np.meshgrid(u, x, indexing='ij'); _, Z = np.meshgrid(u, z, indexing='ij'); Y = e * np.sqrt(np.clip(1 - U ** 2.6, 0, 1))
     return grade(X * U * r, -Y * r, (Z * U + .12 * (1 - U)) * r, cor, ac) + grade(X * U * r, Y * r, (Z * U + .12 * (1 - U)) * r, cor, ac)
+def caixa_correio(cor='carmim'):
+    """caixa de correio num poste, boca para -y; topo em z~1.5"""
+    s = torno([(0, 0), (.07, 0), (.06, 1.05), (0, 1.05)], 'nogueira', 'madeira', 12); arco = [(-.24, 0), (.24, 0), (.24, .26)] + [(.24 * math.cos(a), .26 + .24 * math.sin(a)) for a in np.linspace(.1, math.pi - .1, 12)] + [(-.24, .26)]
+    return s + (chapa(arco, .62, cor, 'cetim', .02).rx(90).mv(0, .31, 0) + caixa(.30, .02, .04, '#1c1420').mv(0, -.32, .30) + chapa([(0, 0), (.05, 0), (.05, .3), (.2, .3), (.2, .42), (0, .42)], .02, 'amarelo', 'cetim').rx(90).rz(90).mv(.26, .1, .22)).mv(0, 0, 1.02)
 def balanco(h=3., w=.6, cor='madeira', galho=False):
     s = caixa(w, .24, .045, cor, 'madeira', .012) + soma([tubo([(x, 0, -.03), (x, 0, h)], .014, 'palha', n=6) for x in (-w * .42, w * .42)]) + soma([esfera(.03, 'palha', n=8).mv(x, 0, -.03) for x in (-w * .42, w * .42)])
     return s

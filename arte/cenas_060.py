@@ -64,9 +64,9 @@ def _(c):
 
 @cena(70)  # espiral + avião de papel: o morro em caracol
 def _(c):
-    c.camera((0, -11, 3.4), (0, 0, 2.5), 52); clima(c, 'cinza-ambar', sol=(20, 8), chave=(-50, 26)); gramado(c, '#8a7f4a', '#6a6440', relevo(2., plano=6), n=6000, alto=.18)
-    A, T = np.meshgrid(np.linspace(0, 2 * math.pi, 240), np.linspace(0, 1, 160), indexing='ij'); v = 4.; f = ((1 - T) * v + A / (2 * math.pi)); H_ = 5.2 * ((np.floor(f) + suave(.45, .95, f % 1) - A / (2 * math.pi)) / v); H_ = np.clip(H_, 0, 5.2) * suave(1.0, .93, T); R_ = 3.6 * T ** .92; k = suave(.42, .32, f % 1) * suave(.02, .08, f % 1); grade(.2 + np.cos(A) * R_, 4 + np.sin(A) * R_, H_ - .1, mistv(mistura('#7f8a45', '#5f6a38', .3), '#e6cf9a', k), 'grama').poe()
-    gente('sentado', 'coral', cabelo='curto', maoD=(.1, -.1, .3)).poe(.2, 3.6, 4.95, 1.0, rz=-15); [aviao_papel(k).rz(r).ry(-8).rx(-8).poe(x, y, z, e) for k, r, x, y, z, e in (('branco', 60, 1.2, 2.6, 5.7, .42), ('branco', 95, 2.1, 1.2, 5.0, .5), ('amarelo', 130, 2.0, -.6, 3.9, .5), ('branco', -130, .3, -1.6, 3.2, .5), ('branco', -90, -1.6, -1.2, 2.6, .5), ('coral', -60, -2.7, .6, 3.4, .5))]
+    c.camera((0, -8.2, 7.6), (.1, 2.6, 2.5), 52); clima(c, 'cinza-ambar', chave=(-58, 34), luz=1.15); gramado(c, '#a89a50', '#7c7644', relevo(2., plano=9), n=9000, alto=.16, flores=60); c.ponto(-3.4, -2.0, 7.0, '#ffe8c4', 520, .9)
+    A, T = np.meshgrid(np.linspace(0, 2 * math.pi, 240), np.linspace(0, 1, 160), indexing='ij'); v = 4.; f = ((1 - T) * v + A / (2 * math.pi)); H_ = 5.2 * ((np.floor(f) + suave(.45, .95, f % 1) - A / (2 * math.pi)) / v); H_ = np.clip(H_, 0, 5.2) * suave(1.0, .93, T); R_ = 3.6 * T ** .92; k = suave(.44, .38, f % 1) * suave(.03, .08, f % 1); grade(.2 + np.cos(A) * R_, 4 + np.sin(A) * R_, H_ - .1, mistv(mistura('#8fa04a', '#6f8040', .3), '#f6dfa8', k), 'grama').poe()
+    gente('sentado', 'coral', cabelo='curto', maoD=(.1, -.1, .3)).poe(.2, 3.6, 4.95, 1.0, rz=-15); [aviao_papel(k).rz(r).ry(-8).rx(-8).poe(x, y, z, e) for k, r, x, y, z, e in (('#ffffff', 60, 1.2, 2.6, 5.6, .55), ('coral', 95, 2.2, 1.6, 5.0, .65), ('#ffffff', 130, 2.3, -.2, 4.3, .7), ('amarelo', -130, .5, -1.2, 3.6, .7), ('#ffffff', -90, -1.4, -.6, 3.4, .7), ('turquesa', -60, -2.5, 1.0, 4.0, .65))]
     [no(c, pinheiro(1.2, '#4a5a38', i), x, y) for i, (x, y) in enumerate(((-3.2, 1.), (3.6, 2.), (4.2, 4.5), (-4.4, 5)))]; bando(7, c.rnd, ((-6, 6), (14, 20), (6, 10))).poe()
 
 @cena(71)  # coruja + ovo: a coruja que é farol
@@ -79,7 +79,7 @@ def _(c):
 def _(c):
     c.camera((0, -9.5, 1.6), (0, 0, 2.5), 50); clima(c, 'menta', chave=(-118, 40)); gramado(c, '#84b878', '#629a66', relevo(1.4, plano=5), flores=220, fcores=('branco', 'amarelo', 'rosa')); buraco = np.concatenate([[( .62 * math.sin(a), 2.75 - .62 * math.cos(a)) for a in np.linspace(.42, 2 * math.pi - .42, 34)], [(-.62, .55), (.62, .55)]]); ct = np.array([(-1.6, 0), (1.6, 0), (1.6, 3.1)] + [(1.6 * math.cos(a), 3.1 + 1.6 * math.sin(a)) for a in np.linspace(.1, math.pi - .1, 24)] + [(-1.6, 3.1)])
     chapa(ct, .4, 'latao', 'metalv', .05, furos=[buraco]).rx(90).poe(.1, 2.2, -.1); [esfera(.09, 'bronze', 'metal', 14).poe(.1 + x, 1.78, z) for x, z in ((-1.35, .3), (1.35, .3), (-1.35, 3.0), (1.35, 3.0), (0, 4.4))]; caixa(1.9, .05, 3.3, '#141a4a', 'luzf', .001).poe(.1, 2.9, .3); lua_crescente(.42, ac='luzf').poe(.15, 2.7, 2.75); [estrela(r, '#fff0b8', 'luz').poe(x, 2.75, z) for x, z, r in ((-.2, 2.2, .06), (.3, 1.7, .05), (-.1, 1.3, .07), (.35, 1.05, .04), (-.25, .85, .05), (.5, 2.6, .05), (-.32, 3.0, .05))]
-    chave_('ouro').ry(90).rz(-24).poe(-2.0, -1.4, .22, 2.5); gato('sentado', 'carvao').poe(.75, -.6, 0, 1.15, rz=165); passaro('coral', pose='pousado').poe(-.9, -1.75, .42, .8, rz=40); bosque(c, 12, (-20, 20, 11, 26), '#5f9a6a')
+    chave_('ouro').ry(90).rz(-24).poe(-2.0, -1.4, .22, 2.5); gato('sentado', 'carvao').poe(.75, -.6, 0, 1.15, rz=165); passaro('coral', pose='pousado').poe(-.95, -1.875, .29, .85, rz=40); bosque(c, 12, (-20, 20, 11, 26), '#5f9a6a')
 
 @cena(73)  # flor + cogumelo: abrigo de margarida
 def _(c):

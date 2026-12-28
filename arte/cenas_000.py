@@ -88,7 +88,7 @@ def _(c):
 def _(c):
     c.camera((-1.5, -10.5, 2.4), (.2, 0, 1.7), 50); clima(c, 'menta', chave=(-110, 38)); mar_nuvens(c, -4, 60, (-26, 26, -2, 70), '#f6fbf2', '#cfe8dc')
     concha(2.3, 'salmao', 'creme').poe(1.7, 3.4, .5, rz=-8); ilha_voadora(1.25, 1.7, '#7fae6a').poe(1.7, 3.2, .45); c.ponto(1.7, 2.6, 1.4, 'chama', 60, .3); esfera(.34, '#fff6e6', 'luzf', 28).poe(1.7, 2.7, .95); halo(c, 1.7, 2.4, .95, 1.3, '#ffe8c8', .5)
-    ilha_voadora(1.35, 2.2, '#7fae6a', sem=4).poe(-1.9, -1.6, .15); arvoreta(1.7, '#4f9a6a', 2).poe(-2.5, -1.3, .3); ponte_corda((-1.0, -.9, .32), (1.0, 2.2, .62), 24, .5, .62).poe(); gente('andando', 'carmim', mochila='mostarda', cabelo='coque').poe(-.55, -.2, .22, rz=145)
+    ilha_voadora(1.35, 2.2, '#7fae6a', sem=4).poe(-1.9, -1.6, .15); arvoreta(1.7, '#4f9a6a', 2).poe(-2.5, -1.3, .3); ponte_corda((-1.25, -1.15, .31), (1.0, 2.2, .62), 26, .36, .62).poe(); gente('andando', 'carmim', mochila='mostarda', cabelo='coque').poe(-.62, -.21, .13, rz=145)
     bando(6, c.rnd, ((-6, 6), (12, 20), (4, 8))).poe()
 
 @cena(13)  # árvore + concha: a árvore que brotou da concha
@@ -174,7 +174,7 @@ def _(c):
 def _(c):
     c.camera((0, -10, 2.3), (0, 0, 2.1), 50); clima(c, 'mar-turquesa', chave=(-115, 44)); mar(c, '#2a9aa8')
     for x, e, s in ((-2.7, 1.5, 1), (2.8, 1.5, 5)): ilhota(e, 1.0, '#ead2a4', '#6f9a4a', s, praia=.75).poe(x, 1.4, -.1)
-    chave_('ouro').rz(0).ry(90).mv(-.5, 0, 0).poe(0, 1.2, 1.28, (6.0, 2.2, 3.0)); cervo('andando', luzes=True).poe(.2, 1.2, 1.36, 1.55, rz=80); cipreste(2.6).poe(3.3, 2.2, .8); arvoreta(1.8, '#5f9a4a', 4).poe(-3.1, 2.2, .8)
+    chave_('ouro').rz(0).ry(90).mv(-.5, 0, 0).poe(0, 1.2, 1.28, (6.0, 2.2, 3.0)); cervo('andando', luzes=True).poe(.2, 1.2, 1.36, 1.55, rz=80); arvoreta(2.0, '#5f9a4a', 9).poe(3.2, 2.2, .8); arvoreta(1.8, '#5f9a4a', 4).poe(-3.1, 2.2, .8)
     bote('#a8563a').poe(-.7, -1.9, .02, 1.05, rz=55); gente('guarda', 'coral', item='guarda', citem='amarelo').poe(-.7, -1.9, .15, rz=165); bando(5, c.rnd, ((-5, 5), (12, 18), (5, 8)), cor='branco').poe()
 
 @cena(26)  # trem + árvore: a estação no alto da árvore
@@ -190,7 +190,7 @@ def _(c):
 def _(c):
     c.camera((0, -10, 3.0), (0, 0, 3.0), 50); clima(c, 'poente-rosa', sol=(-24, 6), chave=(-60, 26)); mar(c, '#6a6fa8', 'marcalmo')
     xicara('branco', 'cobalto', '#8a4a24').rz(-14).poe(.1, 1.2, -.12, 2.9); farol(2.7, 'creme', 'coral').poe(.25, 1.6, 1.75); rocha(.62, '#6a5a58', 3).poe(.25, 1.6, 1.5); facho((.25, 1.6, 4.05), (-5.5, .4, 5.2), .08, .8, '#ffe6b0', .22).poe(); halo(c, .25, 1.3, 4.1, 1.2, '#ffe0a0', .6)
-    gente('pescando', 'amarelo', item='vara', chapeu='palha', cchap='palha').poe(-1.12, .55, 2.3, .82, rz=-35); barco_papel().rz(30).poe(1.05, .55, 1.86, .28); bando(7, c.rnd, ((-5, 5), (12, 18), (6, 10))).poe()
+    gente('pescando', 'amarelo', item='vara', chapeu='palha', cchap='palha').poe(-1.19, .70, 1.90, .82, rz=-35); barco_papel().rz(30).poe(1.05, .55, 1.86, .28); bando(7, c.rnd, ((-5, 5), (12, 18), (6, 10))).poe()
 
 @cena(28)  # peixe + planeta: o peixe com anéis de Saturno
 def _(c):

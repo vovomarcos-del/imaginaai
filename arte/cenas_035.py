@@ -34,15 +34,15 @@ def _(c):
 @cena(39)  # tartaruga + gaiola: devagar se abre a gaiola
 def _(c):
     c.camera((-1.2, -9, 1.4), (0, 0, 2.0), 50); clima(c, 'amarelo', chave=(-110, 34)); gramado(c, '#b8a040', '#94803a', relevo(2.6, plano=4), n=11000, alto=.2, flores=90); caminho(c, [(-7, -3.5), (-2.5, -1.2), (0, -.2), (3, 1.2), (6, 6), (4, 14)], 1.7, '#e8c98a')
-    tartaruga('#7f9a50', '#8a6236').rz(-64).poe(0, .5, 0, 2.9); gaiola(.95, 2.1, aberta=True).rz(-30).poe(.2, .55, 1.15); passaro('carmim', pose='pousado').poe(.15, .55, 1.95, 1.1, rz=-40)
+    tartaruga('#7f9a50', '#8a6236').rz(-64).poe(0, .5, 0, 2.9); gaiola(.95, 2.1, aberta=True).rz(-30).poe(.2, .55, 1.15); passaro('carmim', pose='pousado').poe(.18, .55, 1.95, 1.1, rz=-40); tubo([(-.12, .55, 1.93), (.52, .55, 1.93)], .022, 'madeira', n=8).poe(); [tubo([(x, .55, 1.93), (.2, .55, 3.15)], .008, 'ouro', 'metal', 6).poe() for x in (-.1, .5)]
     [passaro(k, 'creme', p).rz(r).poe(x, y, z, e) for k, p, r, x, y, z, e in (('azul', 'voando', 110, -1.6, .2, 3.4, 1.), ('coral', 'planando', 80, 1.8, 1.4, 4.4, 1.1), ('turquesa', 'abaixo', 130, -.4, 2, 5.4, 1.1))]; gente('apontando', 'petroleo', chapeu='palha', cchap='palha').poe(-1.95, -1.4, 0, rz=140); bosque(c, 14, (-22, 22, 12, 30), '#8a8a3a')
 
 @cena(40)  # balanço + envelope: balançar entre as cartas
 def _(c):
-    c.camera((.8, -9.5, 2.4), (0, 0, 3.1), 50); clima(c, 'vinho-dourado', sol=(-14, 6)); gramado(c, '#6a4a3a', '#4f3432', relevo(3., plano=2), n=5000, alto=.25); serra(c, 50, 9, '#7a3f50'); M = balanco(7.2, .72, 'nogueira'); M.mv(0, 0, -7.2).rx(24).poe(.1, -.2, 9.0); s, k = math.sin(24 * R2), math.cos(24 * R2)
-    gente('sentado', 'amarelo', vestido=True, cabelo='rabo', maoD=(.10, 0, .30), maoE=(-.10, 0, .30)).rx(18).poe(.1, -.15 + 7.2 * s * 1.0, 9.0 - 7.2 * k + .04, 1.15); q = RS(3)
-    for i in range(16): envelope('marfim', ('carmim', 'cobalto')[i % 2]).rx(q.uniform(-50, 50)).ry(q.uniform(-40, 40)).rz(q.uniform(-60, 60)).poe(q.uniform(-3.4, 3.4), q.uniform(-1, 7), q.uniform(.6, 7.4), q.uniform(.4, .75))
-    nuvens3d(c, [(0, .6, 9.2, 6)], '#f0a878'); c.luz(-150, 30, '#ffd0a0', .9, 15)
+    c.camera((0, -9.5, 1.6), (0, 0, 2.95), 51); clima(c, 'vinho-dourado', chave=(-60, 32), ceu=[(0, '#ffe2a0'), (.28, '#f2a860'), (.62, '#b4506a'), (1, '#4a2450')]); gramado(c, '#b08048', '#84503e', relevo(1.4, plano=6), n=9000, alto=.16, flores=30); c.ponto(-3.0, -2.8, 4.6, '#ffe8d4', 420, .8); c.ponto(1.6, -2.0, 4.4, '#fff4e4', 260, .7)
+    A, L_, g = 33, 4.3, -20; pv = v3(-1.0, 1.3, 6.2); d = v3(math.cos(g * R2), math.sin(g * R2), 0) * math.sin(A * R2) + v3(0, 0, -math.cos(A * R2)); S = pv + d * L_; balanco(L_, .85, 'nogueira').rz(90).mv(0, 0, -L_).ry(-A).rz(g).poe(*pv); nuvem(4.4, '#ffd8c4', 5).poe(pv[0], pv[1] + .1, pv[2] - .75)
+    gente('sentado', 'amarelo', vestido=True, cabelo='rabo', ccab='cab_ruivo', maoD=(.10, 0, .30), maoE=(-.10, 0, .30)).rx(-A * .8).poe(S[0], S[1], S[2] + .05, 1.5, rz=90 + g); caixa_correio('carmim').poe(-1.95, .3, 0, 1.15, rz=22); cachorro('sentado').poe(-1.05, -.7, 0, 1.15, rz=140)
+    q = RS(3); cu = curva([(-1.95, .1, 1.7), (-1.2, 1.2, 2.35), (.2, 2.4, 2.0), (1.9, 3.0, 2.3), (2.5, 3.2, 4.0), (1.3, 3.4, 5.2), (3.0, 4.4, 6.6)], 16); [envelope(('#fff4e0', '#dfeaf4', '#ffdcd4')[i % 3], ('carmim', 'cobalto', 'jade')[i % 3]).rx(q.uniform(-35, 35)).ry(q.uniform(-35, 35)).rz(q.uniform(-30, 30)).poe(*(cu[int(len(cu) * (i + .6) / 14.5)] + q.uniform(-.16, .16, 3)), .52 + .02 * i) for i in range(14)]; bando(6, c.rnd, ((-6, 6), (14, 20), (5, 9))).poe()
 
 @cena(41)  # olho + raposa: o planeta que olha
 def _(c):
@@ -54,7 +54,7 @@ def _(c):
     c.camera((0, -10, 1.7), (0, 0, 2.7), 50); clima(c, 'noite-ciano', chave=(-50, 40)); mar(c, '#17566a', 'marcalmo')
     for i, (x, y, r, h, k) in enumerate(((.7, 2, 1.7, 3.5, 'carmim'), (-1.7, 3.2, 1.15, 2.3, 'laranja'), (2.9, 4.5, 1.1, 2.9, 'violeta'), (-3.2, 7, 1.2, 3.6, 'carmim'), (-.6, .6, .55, 1.0, 'turquesa'))):
         cogumelo(r, h, k, sem=i).poe(x, y, -.25); [janela(.22 * r + .08, .28 * r + .10, 'nogueira').poe(x + dx * r * .2, y - r * .30 - .06, z) for dx, z in ((-.1, h * .22), (.35, h * .42))]; c.ponto(x, y - r * .9, h * .5, 'fogo', 26 * r, .2)
-    passaro('coral', pose='pousado').poe(.9, 1.3, 4.45, 1.5, rz=-40); passaro('amarelo', pose='voando').rz(70).poe(-1.6, 1.4, 4.4, 1.2); bote('#a8563a').poe(-.7, -1.7, .02, .95, rz=70); lanterna(.5).poe(-1.55, -1.95, .4); c.ponto(-1.55, -2.1, .7, 'fogo', 10, .1); vagalumes(c, 40, ((-4, 4), (-3, 6), (.4, 6)), '#fff0b0')
+    passaro('coral', pose='pousado').poe(1.45, 1.55, 3.86, 1.5, rz=-40); passaro('amarelo', pose='voando').rz(70).poe(-1.6, 1.4, 4.4, 1.2); bote('#a8563a').poe(-.7, -1.7, .02, .95, rz=70); lanterna(.5).poe(-1.55, -1.95, .4); c.ponto(-1.55, -2.1, .7, 'fogo', 10, .1); vagalumes(c, 40, ((-4, 4), (-3, 6), (.4, 6)), '#fff0b0')
 
 @cena(43)  # torre + xícara: a torre de chá
 def _(c):
@@ -96,7 +96,7 @@ def _(c):
 @cena(50)  # ponte + caracol: atravessar sem pressa
 def _(c):
     c.camera((-1.5, -10.5, 1.5), (0, 0, 2.3), 50); clima(c, 'amarelo', chave=(-120, 34)); h = lambda X, Y: relevo(1.6, plano=5)(X, Y) - .9 * np.exp(-((X - .3 * np.sin(Y * .4)) / 1.7) ** 2); gramado(c, '#a8a848', '#83893a', h, n=8000, flores=140); A, B = np.meshgrid(np.linspace(-1, 1, 7), np.linspace(-14, 60, 120), indexing='ij'); grade(A * 1.5 + .3 * np.sin(B * .4), B, 0 * A - .42, '#6fb0b8', 'marespelho').poe()
-    ponte_arco(5.4, 1.7, 1.55, '#c9a876').poe(0, .6, -.45); caracol('#ecd0a0', '#7a4a8a', 'amarelo').rz(-74).ry(3).poe(.15, .6, 1.22, 2.9); casa('coral', 'petroleo').rz(-12).ry(6).poe(1.0, .75, 3.15, .62); gente('sentado', 'cobalto', cabelo='coques').poe(1.55, -.1, .98, .85, rz=-20); [no(c, junco(12, .9, '#8a9a3a', i), x, y) for i, (x, y) in enumerate(((-1.6, -2.4), (1.9, -1.8), (-2.0, 2.6)))]
+    ponte_arco(5.4, 1.7, 1.55, '#c9a876').poe(0, .6, -.45); caracol('#ecd0a0', '#7a4a8a', 'amarelo').rz(-74).ry(3).poe(.15, .6, 1.22, 2.9); casa('coral', 'petroleo').rz(-12).ry(6).poe(1.0, .75, 3.15, .62); gente('sentado', 'cobalto', cabelo='coques').poe(1.5, -.25, 1.15, .85, rz=-20); [no(c, junco(12, .9, '#8a9a3a', i), x, y) for i, (x, y) in enumerate(((-1.6, -2.4), (1.9, -1.8), (-2.0, 2.6)))]
     no(c, salgueiro(4.2, '#8a9a3a', '#e0d860', 3), 3.6, 4.6); bosque(c, 12, (-22, 22, 14, 30), '#9a9a3a')
 
 @cena(51)  # cervo + escada: a escada que nasce dos chifres
@@ -141,11 +141,14 @@ def _(c):
 
 @cena(58)  # pena + lua: viajar numa pena até a lua do dia
 def _(c):
-    c.camera((.5, -9, 7.6), (0, 0, 3.0), 52); clima(c, 'azul-claro', chave=(-120, 40), nevoa=(12, 90)); gramado(c, '#8aae68', '#6a944e', relevo(3.4, .06, plano=1, sem=6), n=0, y=(-12, 120)); serra(c, 74, 10, '#8fa8c8', 'neve'); bosque(c, 60, (-22, 22, 0, 44), '#6f9a5a', 1.5); vila(c, 7, (1.4, 6, 5, 11), 4, (.6, .8), altas=.1); caminho(c, [(-8, 2), (-2, 5), (2, 6), (5, 10), (3, 18)], .7)
-    p = pena('branco', 5.6, 1.5, 'ceu', .55); p.rx(-84).rz(66).poe(2.5, -.9, 3.6); gente('sentado', 'coral', chapeu='bone', cchap='petroleo', cachecol='amarelo').poe(-.1, .15, 3.78, 1.05, rz=-50); lua_cheia(1.05, '#f4f7fb').poe(*em(c, .26, .13, 20)); [passaro('branco', pose='planando').rz(118).poe(x, y, z, .7) for x, y, z in ((1.7, 2.4, 4.4), (2.7, 3.6, 4.9), (.5, 4.0, 5.0))]; nuvens3d(c, [(-3.6, 3, 2.6, 3.4), (4.4, 1, 1.8, 3)])
+    c.camera((0, -9.5, 3.9), (0, 0, 3.55), 52); clima(c, 'azul-claro', chave=(-60, 42), ceu=[(0, '#e2f1fa'), (.3, '#86c0e8'), (1, '#2a6cb0')]); mar_nuvens(c, -1.0, 60, (-26, 26, 0, 70), '#ffffff', '#b4d2ea', 3); [pico(4.2, 3.6, '#7a98b8', sem=i).poe(x, y, -1.6, e) for i, (x, y, e) in enumerate(((-7, 22, 1.), (9, 28, 1.3)))]
+    f = lambda t: v3(-2.75 + t * 5.3, 0, 2.55 + t * 1.55 + .9 * (t - .35) ** 2); pena('#e8584a', 5.55, 1.25, '#ffc648', -.13).ry(74).rx(-50).poe(-2.75, 0, 2.62); P1, P2 = f(.47), f(.24); c.ponto(-2.8, -3.2, 5.4, '#fff0e0', 380, .8)
+    gente('sentado', 'petroleo', chapeu='bone', cchap='amarelo', cachecol='amarelo', maoD=(.05, -.25, .05)).poe(P1[0], P1[1] - .06, P1[2] + .06, 1.35, rz=62); gato('sentado', 'carvao').poe(P2[0], P2[1] + .02, P2[2] + .04, 1.2, rz=50); lua_cheia(1.5, '#f4f7fb').poe(*em(c, .76, .19, 20)); [passaro('branco', '#f4f8fc', pose=k).rz(100).poe(x, y, z, .95) for x, y, z, k in ((1.2, 2.6, 5.9, 'voando'), (-.3, 3.4, 6.3, 'planando'), (2.6, 1.9, 2.2, 'voando'))]
 
 @cena(59)  # degraus + guarda-chuva: a maré dos guarda-chuvas
 def _(c):
-    c.camera((-2.2, -9.5, 3.4), (.3, 0, 1.6), 50); clima(c, 'cinza-ambar', sol=(-34, 7), chave=(-70, 24)); mar(c, '#4a5058', 'mar', onda=.12); degraus(14, 2.4, .5, .27, '#c9b89c').rz(-52).poe(-1.6, -1.9, -.62)
-    for x, y, k, r, a in ((.4, 3.4, 'carmim', .8, 14), (-1.9, 1.4, 'mostarda', .7, -10), (2.8, 5.5, 'petroleo', .9, 8), (-3.2, 5.8, 'coral', .85, -14), (-.6, 8.5, 'cobalto', .9, 10), (4.4, 10, 'carmim', 1., -8), (-5.5, 12, 'amarelo', 1., 12), (1.2, 14, 'turquesa', 1.1, 6)): guarda_chuva(k, r, None, 1., .62).rx(180).ry(a).poe(x, y, r * 1.42)
-    gente('apontando', 'coral', cabelo='trancas').poe(-1.6 + .79 * 2.25, -1.9 + .62 * 2.25, .73, 1., rz=165); chuva(c, 420); bando(6, c.rnd, ((-6, 6), (14, 20), (5, 9))).poe(); gato('sentado', 'carvao').poe(-1.6 + .79 * 1.25 - .4, -1.9 + .62 * 1.25 + .5, .19, .9, rz=170)
+    c.camera((-.4, -9.8, 4.1), (.1, 0, 1.75), 51); clima(c, 'cinza-ambar', chave=(-62, 34), ceu=[(0, '#ffdf9c'), (.22, '#dcb88c'), (.6, '#78849a'), (1, '#39435a')]); mar(c, '#4f6a74', 'marcalmo'); degraus(12, 2.6, .5, .27, '#dccba8').rz(54).poe(-.55, -2.5, -.75); c.ponto(-3.2, -3.0, 5.0, '#ffe8cc', 420, .8)
+    B = [(1.25, .2, 'carmim', 1.25, 8), (-.75, 3.0, 'mostarda', .95, -9), (3.0, 3.8, 'turquesa', 1.0, 9), (.9, 6.4, 'coral', 1.05, -8), (-3.6, 8.5, 'cobalto', 1.1, 10), (4.6, 10, 'amarelo', 1.1, -8), (.2, 13, 'carmim', 1.1, 8), (-6.5, 15, 'jade', 1.2, 10), (3.4, 18, 'coral', 1.2, 6)]
+    for i, (x, y, k, r, a) in enumerate(B): guarda_chuva(k, r, '#fff0d8', 1., .62).rx(180).ry(a).poe(x, y, r * 1.76); (i and lanterna(.42).poe(x + math.sin(a * R2) * .1 + .12, y - .04, r * 1.76 - .42)); (i and c.ponto(x + .1, y - .2, r * 1.76 - .2, 'fogo', 10, .06))
+    gente('sentado_chao', 'amarelo', chapeu='palha', item='lanterna').poe(1.10, -.05, .14, 1.25, rz=-35); gato('sentado', 'laranja', 'creme').poe(-.72, 2.75, .16, 1.35, rz=25); gente('apontando', 'coral', cabelo='trancas', ccab='cab_ruivo').poe(-.55 - .81 * 1.25, -2.5 + .59 * 1.25, .06, 1.15, rz=125); bando(6, c.rnd, ((-6, 6), (14, 20), (5, 9))).poe()
+

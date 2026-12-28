@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """Folha de teste de modelos: python folha.py saida.jpg colunas espaco altura expr1 ;; expr2 ..."""
-import sys; sys.path.insert(0, '/home/user/arte')
+import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from nucleo import *
 def folha(saida, pecas, col=6, esp=1.3, alt=1.5, larg=1200, am=20, vista=(0, 14), fundo='#b9c4cc', z0=0):
     lin_ = math.ceil(len(pecas) / col); W = col * esp; Hh = lin_ * alt
