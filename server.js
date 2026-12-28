@@ -1,6 +1,7 @@
 // Servidor próprio do imaginaAI.
-// Serve o index.html e guarda as salas (o mesmo formato de documentos que o jogo
-// usava no banco do claude.ai). Sem dependências: só Node.js 18 ou mais novo.
+// Serve o index.html e as imagens das cartas (pasta cartas/) e guarda as salas (o
+// mesmo formato de documentos que o jogo usava no banco do claude.ai). Sem
+// dependências: só Node.js 18 ou mais novo.
 //
 //   node server.js            -> http://localhost:3000
 //   PORT=8080 node server.js  -> outra porta
@@ -26,6 +27,7 @@ const MAX_ROOMS = Number(process.env.MAX_ROOMS) || 500;
 const ROOM_TTL = (Number(process.env.ROOM_TTL_H) || 48) * 3600e3;
 const MAX_BODY = 256 * 1024;
 const INDEX = path.join(__dirname, 'index.html');
+const CARD_RE = /^\/cartas\/(p\/)?\d{3}\.webp$/; // imagens das cartas: só estes nomes são servidos
 
 // Caminhos aceitos: rooms/CODE  ou  rooms/CODE/(seats|plays|votes|chat|voice)/ID
 const ROOM_RE = /^rooms\/([A-Z0-9]{4})$/;
@@ -182,6 +184,12 @@ const server = http.createServer(async (req, res) => {
     if (req.method === 'GET' && (url.pathname === '/' || url.pathname === '/index.html')) {
       res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache' });
       return fs.createReadStream(INDEX).pipe(res);
+    }
+    if (req.method === 'GET' && CARD_RE.test(url.pathname)) {
+      const img = await fs.promises.readFile(path.join(__dirname, url.pathname)).catch(() => null);
+      if (!img) return send(res, 404, { error: 'not_found' });
+      res.writeHead(200, { 'Content-Type': 'image/webp', 'Content-Length': img.length, 'Cache-Control': 'public, max-age=86400' });
+      return res.end(img);
     }
     if (req.method === 'GET' && url.pathname === '/health') return send(res, 200, { ok: true, rooms: Object.keys(rooms).length });
     send(res, 404, { error: 'not_found' });

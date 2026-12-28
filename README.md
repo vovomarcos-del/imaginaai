@@ -2,7 +2,7 @@
 
 Jogo online de cartas e pistas para 3 a 8 pessoas. A cada rodada, um narrador escolhe uma carta ilustrada e dá uma pista; os outros jogadores colocam na mesa cartas da própria mão que combinem com ela, e todos votam tentando descobrir qual era a carta do narrador.
 
-O jogo inteiro está em um único arquivo, `index.html`: regras, interface e as 250 cartas, que são ilustrações originais desenhadas em SVG por código.
+O jogo é a página `index.html` (regras e interface) mais a pasta `cartas/`, com as 250 cartas. As cartas são ilustrações originais: cada uma é uma cena montada em 3D por código, com luz calculada e acabamento de pintura. O código que desenha as cartas está em `arte/`.
 
 ## Como funciona
 
@@ -10,9 +10,9 @@ O jogo inteiro está em um único arquivo, `index.html`: regras, interface e as 
 - **Sala de espera:** cada jogador escolhe um apelido e uma cor (8 cores, sem repetir).
 - **Partida:** há um ranking na lateral direita (no celular, em cima do jogo), com a linha de cada jogador destacada para ele, e um placar até 30 pontos.
 - **Multijogador:** funciona de três jeitos, com o mesmo `index.html`, escolhidos sozinhos:
-  - **Conexão direta entre aparelhos (GitHub Pages):** como no Impostor de Bolso. Não há servidor do jogo: o aparelho de quem cria a sala guarda a partida e conversa direto com os outros por WebRTC, usando a biblioteca [PeerJS](https://peerjs.com) (já embutida no arquivo). O PeerJS usa o servidor público gratuito dele só para os aparelhos se encontrarem. É o modo usado quando a página é aberta no GitHub Pages ou direto do arquivo.
+  - **Conexão direta entre aparelhos (GitHub Pages):** como no Impostor de Bolso. Não há servidor do jogo: o aparelho de quem cria a sala guarda a partida e conversa direto com os outros por WebRTC, usando a biblioteca [PeerJS](https://peerjs.com) (já embutida no arquivo). O PeerJS usa o servidor público gratuito dele só para os aparelhos se encontrarem. É o modo usado quando a página é aberta no GitHub Pages ou direto do arquivo (com a pasta `cartas/` ao lado).
   - **Servidor próprio (`server.js`):** quando a página é aberta pelo `server.js` (no seu computador ou no Render).
-  - **claude.ai:** aberto como artifact no claude.ai, usa o banco de dados de artifacts (capability `db`), como antes.
+  - **claude.ai:** aberto como artifact no claude.ai, usa o banco de dados de artifacts (capability `db`), como antes. A cópia que está lá é antiga e não tem as cartas novas.
 
 ## Chat de voz e de texto
 
@@ -72,7 +72,7 @@ Limites do plano grátis, segundo a [documentação do Render](https://render.co
 
 1. Hospede o `server.js` e defina `ALLOW_ORIGIN` com o endereço do GitHub Pages (por exemplo `https://SEU-USUARIO.github.io`).
 2. No `index.html`, preencha `<meta name="imagina-api" content="">` com o endereço do servidor (por exemplo `https://meu-servidor.exemplo.com`).
-3. Publique o `index.html` no GitHub Pages.
+3. Publique o `index.html` e a pasta `cartas/` no GitHub Pages.
 
 O QR code e o link da sala usam o endereço em que a página foi aberta.
 
@@ -96,7 +96,9 @@ O QR code e o link da sala usam o endereço em que a página foi aberta.
 ## Pastas
 
 - `index.html`: o jogo.
-- `server.js`: o servidor próprio (salas e página), opcional.
+- `cartas/`: as 250 cartas em 800x1200 (carta ampliada) e, em `cartas/p/`, em 400x600 (mão e mesa).
+- `arte/`: o código que desenha as cartas, com instruções para refazer uma delas. O jogo não precisa dessa pasta para funcionar.
+- `server.js`: o servidor próprio (salas, página e cartas), opcional.
 - `package.json`: para rodar com `npm start`.
 - `render.yaml`: configuração para hospedar no Render.
 - `docs/cartas/`: folhas com todas as 250 cartas.

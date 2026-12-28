@@ -1,0 +1,9 @@
+bpy==5.2.6
+numpy==2.5.5
+numba==0.68.1
+scipy==1.18.1
+scikit-image==0.26.0
+mapbox-earcut==2.1.0
+opencv-python-headless==5.1.0.95
+openexr==3.5.5
+pillow==13.0.0
