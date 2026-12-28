@@ -130,14 +130,14 @@ def _(c):
     c.camera((0, -9, 1.2), (0, 0, 2.7), 50); clima(c, 'noite-azul', chave=(-60, 45)); mar(c, '#1f3f7a', 'marespelho')
     ilhota(1.9, .35, '#7a6a5a', '#3f6a4a', praia=.8).poe(.6, 1.6, -.05); flor('lotus', 2.9, 'rosa', r=1.15).poe(1.1, 1.8, .2); c.ponto(1.1, 1.5, 3.8, '#ffb0d0', 60, .3); halo(c, 1.1, 2.2, 3.4, 2.3, '#ff9ac8', .35)
     [cogumelo(r, h, k, sem=i).poe(x, y, .2) for i, (r, h, k, x, y) in enumerate(((.95, 2.0, 'carmim', -.5, 2.2), (.5, 1.0, 'laranja', .1, .7), (.36, .7, 'carmim', 1.9, .8)))]; c.ponto(-.5, 1.6, 1.3, 'fogo', 30, .2); [grade(*(lambda A, R: (x + np.cos(A) * R * r, y + np.sin(A) * R * r, 0 * A + .02))(*np.meshgrid(np.linspace(.25, 6.0, 30), np.linspace(0, 1, 5), indexing='ij')), '#3f8a5a', 'folha').poe() for x, y, r in ((-1.9, -.8, .6), (1.9, -1.6, .5), (-.4, -2.6, .42), (2.6, .4, .5))]
-    bote('#3f5a8a').poe(-1.5, -1.0, .02, .9, rz=-60) if False else None; gente('bracos', 'amarelo', chapeu='flores').poe(-1.9, -.8, .03, rz=160); vagalumes(c, 60, cor='#bfe8ff')
+    gente('bracos', 'amarelo', chapeu='flores').poe(-1.9, -.8, .03, rz=160); vagalumes(c, 60, cor='#bfe8ff')
 
 @cena(19)  # montanha + degraus: a montanha com escada até a neve
 def _(c):
     c.camera((0, -10, 1.6), (0, 2, 3.4), 50); clima(c, 'rosa-verde'); gramado(c, '#8fae6a', '#6f9458', relevo(.9, plano=4), flores=160, fcores=('branco', 'rosa', 'amarelo'))
-    pico(8.4, 5.6, '#a8869a', '#fff6f4', .55, 4, base='#7fa062').poe(.6, 13, -.4); t = np.linspace(0, 1, 46); a = t * 5.2 - .6
-    [caixa(.95, .5, .16, '#fff2e2', 'pedra', .02).rz(math.degrees(b)).poe(.6 + math.sin(b) * (5.0 * (1 - s * .86)) * .62 - 0, 13 - 5.4 * (1 - s * .9) * abs(math.cos(b)) ** .5 * 1.02, .2 + s * 6.6) for s, b in zip(t, a)] if False else [caixa(.9 - .5 * s, .42, .14, '#fff2e2', 'pedra', .02).poe(.6 + math.sin(s * 15) * 1.5 * (1 - s) ** .8, 7.6 + 5.0 * s, .1 + s * 7.6) for s in np.linspace(0, 1, 44)]
-    bandeirolas((-.6, 11.6, 8.8), (1.8, 11.6, 8.8), 5, .2, t=.3).poe() if False else None; tubo([(.6, 12.7, 7.9), (.6, 12.7, 9.0)], .035, 'nogueira').poe(); chapa([(0, 0), (.75, -.2), (0, -.42)], .02, 'carmim', 'pano').rx(90).poe(.62, 12.7, 8.95)
+    pico(8.4, 5.6, '#a8869a', '#fff6f4', .55, 4, base='#7fa062').poe(.6, 13, -.4)
+    [caixa(.9 - .5 * s, .42, .14, '#fff2e2', 'pedra', .02).poe(.6 + math.sin(s * 15) * 1.5 * (1 - s) ** .8, 7.6 + 5.0 * s, .1 + s * 7.6) for s in np.linspace(0, 1, 44)]
+    tubo([(.6, 12.7, 7.9), (.6, 12.7, 9.0)], .035, 'nogueira').poe(); chapa([(0, 0), (.75, -.2), (0, -.42)], .02, 'carmim', 'pano').rx(90).poe(.62, 12.7, 8.95)
     gente('apontando', 'coral', mochila='nogueira', chapeu='bone', cchap='petroleo').poe(-.9, -1.2, 0, rz=165); pinhal(c, 18, (-14, 14, 8, 22), '#4f7a5a', fora=[(.6, 11, 4.5)])
 
 @cena(20)  # mão + pipa: sentado na ponta do dedo do mundo
@@ -149,7 +149,7 @@ def _(c):
 @cena(21)  # pipa + polvo: o polvo que solta oito pipas
 def _(c):
     c.camera((0, -10, 1.2), (0, 0, 3.4), 54); clima(c, 'cinza-ambar', sol=(-30, 8), chave=(-70, 28)); xadrez(c, '#e6d2ae', '#4a3f45')
-    pl = polvo('#c4507a', 'rosinha', rnd=RS(4)); pl.poe(0, .8, .1, 1.7); pt = sorted([p * 1.7 + v3(0, .8, .1) for p in pl.pontas], key=lambda p: p[0]); q = RS(8)
+    pl = polvo('#c4507a', 'rosinha', rnd=RS(4)); pl.poe(0, .8, .1, 1.7); pt = sorted([p * 1.7 + v3(0, .8, .1) for p in pl.pontas], key=lambda p: p[0])
     for i, (x, y, z, k1, k2) in enumerate(((-2.6, 3, 5.6, 'carmim', 'amarelo'), (-.9, 5, 7.4, 'petroleo', 'creme'), (1.4, 4, 6.4, 'laranja', 'turquesa'), (3.0, 5, 7.9, 'roxo', 'ambar'), (2.5, 1.6, 4.2, 'verde', 'creme'), (-2.4, 7, 9.2, 'cobalto', 'coral'))):
         pipa(k1, k2, 1.7, sem=i).ry(-x * 7 + 4).poe(x, y, z, 1.); p = pt[(0, 2, 5, 7, 6, 1)[i]]; corda_((p[0], p[1], p[2] + .03), (x, y, z - .5), .017, 'creme', .3).poe()
 
@@ -218,7 +218,7 @@ def _(c):
 def _(c):
     c.camera((0, -10, 1.7), (0, 0, 3.0), 50); clima(c, 'noite-ciano'); gramado(c, '#2f6f68', '#235650', relevo(2.2, plano=3.4), n=5000); envelope('#f3e3c2', None, 4.4, 2.9, aberto=True).rx(-6).poe(0, 1.6, -.35)
     torre(4.4, .62, 'pedra', 'carmim').poe(.3, 2.7, .7); casa('salmao', 'petroleo').rz(8).poe(-1.15, 2.6, 1.9, .95); casa('mostarda', 'vinho').rz(-10).poe(1.55, 2.6, 1.85, .85); lua_crescente(.75).rz(10).poe(-2.6, 12, 8.6); halo(c, -2.6, 12.4, 8.6, 2.4, '#e8ffff', .45)
-    pontos(c, 22, ((-3, 3), (-1, 4), (3, 7)), (.05, .09), 'creme', 'papel', 'papel'); selo = caixa(.62, .03, .74, 'coral', 'papel', .004) + caixa(.5, .035, .62, 'creme', 'papel', .003).mv(0, -.004, .06); selo.poe(1.65, 1.42, 1.55) if False else None; raposa('sentado').poe(-1.7, -1.4, 0, 1., rz=20); c.ponto(.3, -.4, 2.6, 'fogo', 60, .3)
+    pontos(c, 22, ((-3, 3), (-1, 4), (3, 7)), (.05, .09), 'creme', 'papel', 'papel'); raposa('sentado').poe(-1.7, -1.4, 0, 1., rz=20); c.ponto(.3, -.4, 2.6, 'fogo', 60, .3)
 
 @cena(32)  # cadeira + coroa: o trono vazio
 def _(c):

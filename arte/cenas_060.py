@@ -30,26 +30,26 @@ def _(c):
 
 @cena(64)  # vela + estrela: xadrez de velas
 def _(c):
-    c.camera((-2.6, -8.6, 4.4), (0, .6, 1.5), 50); clima(c, 'noite-ciano', luz=.6, est=.9); xadrez(c, '#cfe8e6', '#174a5c'); q = RS(6)
+    c.camera((-2.6, -8.6, 4.4), (0, .6, 1.5), 50); clima(c, 'noite-ciano', luz=.6, est=.9); xadrez(c, '#cfe8e6', '#174a5c')
     for i, (x, y, h, r) in enumerate(((.5, 1.5, 3.0, .40), (-1.5, 2.5, 2.2, .34), (2.5, 3.5, 2.5, .36), (-.5, 4.5, 1.9, .32), (1.5, 6.5, 2.8, .4), (-2.5, 5.5, 2.6, .36), (3.5, .5, 1.4, .3), (-2.5, .5, 1.2, .28))): vela(h, r, castical=False, acesa=False, sem=i).poe(x, y, 0); estrela(.27, '#ffe08a', 'luz').poe(x, y - .02, h + .36); c.ponto(x, y - .35, h + .3, 'fogo', 34, .2); halo(c, x, y - .1, h + .36, .95, '#ffd890', .45)
     gente('parado', 'carmim', capa='carmim', chapeu='coroa', cchap='ouro').poe(.5, -1.5, 0, rz=150)
 
 @cena(65)  # pássaro + coruja: a capitã do cisne
 def _(c):
-    c.camera((.8, -10, 1.8), (0, 0, 2.6), 50); clima(c, 'deserto', sol=(-26, 7), chave=(-66, 24)); mar(c, '#3f8f8a', 'marcalmo'); cisne('#fffaf0').rz(-72).poe(0, 1.2, -.35, 5.0); coruja('#7a5236').rz(16).poe(.3, 1.1, 1.22, 1.5); lanterna(.62).poe(-.5, .55, .92); c.ponto(-.5, .2, 1.3, 'fogo', 30, .1); cartola(.24, '#2a2433', 'carmim').rx(-4).poe(.35, 1.14, 3.08) if False else None
+    c.camera((.8, -10, 1.8), (0, 0, 2.6), 50); clima(c, 'deserto', sol=(-26, 7), chave=(-66, 24)); mar(c, '#3f8f8a', 'marcalmo'); cisne('#fffaf0').rz(-72).poe(0, 1.2, -.35, 5.0); coruja('#7a5236').rz(16).poe(.3, 1.1, 1.22, 1.5); lanterna(.62).poe(-.5, .55, .92); c.ponto(-.5, .2, 1.3, 'fogo', 30, .1)
     gente('lanterna', 'petroleo', chapeu='gorro', cchap='carmim', item='lanterna').poe(1.2, .95, 1.12, 1., rz=-10); tubo([(1.85, 1.1, .9), (1.85, 1.1, 3.6)], .035, 'nogueira').poe(); chapa([(0, 0), (.9, -.22), (0, -.46)], .02, 'carmim', 'pano').rx(90).poe(1.87, 1.1, 3.55); espuma(c, 0, 1.2, 2.2, 1.1, 110); nuvens3d(c, [(-6, 20, 5, 6), (6, 22, 8, 6)], '#ffe8c8'); bando(8, c.rnd, ((-5, 6), (14, 20), (5, 9))).poe()
 
 @cena(66)  # porta + sol: só uma porta guarda a manhã
 def _(c):
     c.camera((0, -10, 2.0), (0, 0, 2.5), 52); clima(c, 'lilas', forca=.55, luz=.45, cheia=.6, est=.5, ceu=[(0, '#c99ac8'), (.35, '#7a62b8'), (1, '#3a2f7a')]); gramado(c, '#5a5a86', '#454672', relevo(1.8, plano=5), n=5000)
     for i, (x, y, k, a) in enumerate(((-3.0, 4.0, 'petroleo', 0), (-1.7, 2.6, 'vinho', 0), (1.75, 2.4, 'cobalto', 0), (3.1, 4.2, 'mata', 0), (-.9, 6.6, 'mogno', 0), (1.3, 7., 'ameixa', 0), (-4.6, 8, 'vinho', 0), (4.8, 8.5, 'petroleo', 0))): no(c, porta(k, a, luz=None, moldura='creme').rz(-x * 5), x, y)
-    porta('mostarda', 105, luz='#ffe08a', moldura='creme', forca='luz').poe(.0, 1.2, 0, 1.15); facho((0, 1.0, 1.1), (-.5, -4.5, -.3), .5, 1.9, '#ffd070', .35).poe(); c.ponto(0, .5, 1.2, 'chama', 160, .3); halo(c, 0, .9, 1.3, 2.6, '#ffc860', .5); [esfera(.07 + .05 * (i % 2), '#fff0b0', 'luz', 8).poe(*p) for i, p in enumerate(((.5, .3, 1.8), (-.3, .2, 2.4), (.7, .5, 2.6)))] if False else None
+    porta('mostarda', 105, luz='#ffe08a', moldura='creme', forca='luz').poe(.0, 1.2, 0, 1.15); facho((0, 1.0, 1.1), (-.5, -4.5, -.3), .5, 1.9, '#ffd070', .35).poe(); c.ponto(0, .5, 1.2, 'chama', 160, .3); halo(c, 0, .9, 1.3, 2.6, '#ffc860', .5)
     gente('lanterna', 'carmim', chapeu='capuz', cchap='carmim', item='lanterna').poe(-.75, -2.0, 0, rz=165); passaro('amarelo', pose='voando').rz(-70).poe(.9, .2, 2.7, .8); passaro('amarelo', pose='planando').rz(-60).poe(1.7, 0, 3.5, .8)
 
 @cena(67)  # concha + ponte: a pérola do céu
 def _(c):
     c.camera((0, -9.5, 2.2), (0, 0, 2.6), 50); clima(c, 'noite-azul', chave=(-60, 40)); xadrez(c, '#dfe8f8', '#24367a'); concha(2.0, 'rosinha', 'branco').rx(-14).poe(0, 3.0, .35); concha(2.0, 'rosinha', 'branco').rx(80).poe(0, 2.7, .35); lua_cheia(.85).poe(0, 1.9, 1.35); halo(c, 0, 2.4, 1.4, 2.4, '#fff0d0', .5); c.ponto(0, .5, 1.8, 'luar', 120, .5)
-    ponte_arco(2.6, .8, .75, '#8f98c0').rz(90).poe(0, -.65, .0) if False else ponte_arco(3.2, .9, .8, '#aab4dc').rz(64).poe(-.7, -.9, 0); gente('parado', 'coral', vestido=True, cabelo='coque').poe(-1.05, -1.6, .72, .95, rz=165); [esfera(r, '#fdf6ec', 'polido', 26).poe(x, y, r) for x, y, r in ((1.6, .2, .22), (2.1, -.8, .15), (1.1, -1.4, .12), (-2.4, .8, .2))]; estrelas3d(c, 26, ((-7, 7), (10, 16), (4, 13)), (.05, .18))
+    ponte_arco(3.2, .9, .8, '#aab4dc').rz(64).poe(-.7, -.9, 0); gente('parado', 'coral', vestido=True, cabelo='coque').poe(-1.05, -1.6, .72, .95, rz=165); [esfera(r, '#fdf6ec', 'polido', 26).poe(x, y, r) for x, y, r in ((1.6, .2, .22), (2.1, -.8, .15), (1.1, -1.4, .12), (-2.4, .8, .2))]; estrelas3d(c, 26, ((-7, 7), (10, 16), (4, 13)), (.05, .18))
 
 @cena(68)  # árvore + concha: a árvore que dá balões
 def _(c):
@@ -79,7 +79,7 @@ def _(c):
 def _(c):
     c.camera((0, -9.5, 1.6), (0, 0, 2.5), 50); clima(c, 'menta', chave=(-118, 40)); gramado(c, '#84b878', '#629a66', relevo(1.4, plano=5), flores=220, fcores=('branco', 'amarelo', 'rosa')); buraco = np.concatenate([[( .62 * math.sin(a), 2.75 - .62 * math.cos(a)) for a in np.linspace(.42, 2 * math.pi - .42, 34)], [(-.62, .55), (.62, .55)]]); ct = np.array([(-1.6, 0), (1.6, 0), (1.6, 3.1)] + [(1.6 * math.cos(a), 3.1 + 1.6 * math.sin(a)) for a in np.linspace(.1, math.pi - .1, 24)] + [(-1.6, 3.1)])
     chapa(ct, .4, 'latao', 'metalv', .05, furos=[buraco]).rx(90).poe(.1, 2.2, -.1); [esfera(.09, 'bronze', 'metal', 14).poe(.1 + x, 1.78, z) for x, z in ((-1.35, .3), (1.35, .3), (-1.35, 3.0), (1.35, 3.0), (0, 4.4))]; caixa(1.9, .05, 3.3, '#141a4a', 'luzf', .001).poe(.1, 2.9, .3); lua_crescente(.42, ac='luzf').poe(.15, 2.7, 2.75); [estrela(r, '#fff0b8', 'luz').poe(x, 2.75, z) for x, z, r in ((-.2, 2.2, .06), (.3, 1.7, .05), (-.1, 1.3, .07), (.35, 1.05, .04), (-.25, .85, .05), (.5, 2.6, .05), (-.32, 3.0, .05))]
-    chave_('ouro').rx(-9).ry(34).poe(-1.75, .0, .55, 2.0) if False else chave_('ouro').ry(90).rz(-24).poe(-2.0, -1.4, .22, 2.5); gato('sentado', 'carvao').poe(.75, -.6, 0, 1.15, rz=165); passaro('coral', pose='pousado').poe(-.9, -1.75, .42, .8, rz=40); bosque(c, 12, (-20, 20, 11, 26), '#5f9a6a')
+    chave_('ouro').ry(90).rz(-24).poe(-2.0, -1.4, .22, 2.5); gato('sentado', 'carvao').poe(.75, -.6, 0, 1.15, rz=165); passaro('coral', pose='pousado').poe(-.9, -1.75, .42, .8, rz=40); bosque(c, 12, (-20, 20, 11, 26), '#5f9a6a')
 
 @cena(73)  # flor + cogumelo: abrigo de margarida
 def _(c):
@@ -89,8 +89,8 @@ def _(c):
 
 @cena(74)  # montanha + degraus: a montanha de cabeça para baixo
 def _(c):
-    c.camera((0, -11, 2.0), (0, 0, 4.0), 54); clima(c, 'mar-turquesa', chave=(-118, 34)); mar(c, '#2a98a8', 'marcalmo'); m = pico(5.2, 3.2, '#6f8f9f', '#ffffff', .55, 4, base='#5f9a5a'); m.rx(180).poe(.2, 5, 9.6); ilha_voadora(3.1, .3, '#6fa85a', sem=4).rx(0).poe(.2, 5, 9.5) if False else None; nuvens3d(c, [(.2, 5, 9.4, 8), (-3.4, 6, 9.7, 5), (3.8, 6, 9.5, 5)], '#fbffff')
-    [caixa(1.5 - .03 * i, .5, .14, '#e8f2ee', 'pedra', .02).rz(i * 9).poe(-.9 + math.sin(i * .28) * 1.3, 1.2 + i * .19, .05 + i * .27) for i in range(15)]; gente('sentado', 'coral', cabelo='chanel').poe(-.55, 1.45, 1.05, 1.0, rz=-10); cabra = coelho('parado' if False else 'sentado', 'branco'); cabra.poe(-.1, 2.1, 1.75, .8, rz=-30); espuma(c, -.7, 1.2, 1.1, .6, 80); bando(9, c.rnd, ((-5, 5), (7, 14), (2.5, 6)), cor='branco').poe()
+    c.camera((0, -11, 2.0), (0, 0, 4.0), 54); clima(c, 'mar-turquesa', chave=(-118, 34)); mar(c, '#2a98a8', 'marcalmo'); m = pico(5.2, 3.2, '#6f8f9f', '#ffffff', .55, 4, base='#5f9a5a'); m.rx(180).poe(.2, 5, 9.6); nuvens3d(c, [(.2, 5, 9.4, 8), (-3.4, 6, 9.7, 5), (3.8, 6, 9.5, 5)], '#fbffff')
+    [caixa(1.5 - .03 * i, .5, .14, '#e8f2ee', 'pedra', .02).rz(i * 9).poe(-.9 + math.sin(i * .28) * 1.3, 1.2 + i * .19, .05 + i * .27) for i in range(15)]; gente('sentado', 'coral', cabelo='chanel').poe(-.55, 1.45, 1.05, 1.0, rz=-10); cabra = coelho('sentado', 'branco'); cabra.poe(-.1, 2.1, 1.75, .8, rz=-30); espuma(c, -.7, 1.2, 1.1, .6, 80); bando(9, c.rnd, ((-5, 5), (7, 14), (2.5, 6)), cor='branco').poe()
 
 @cena(75)  # mão + pipa: a mão que não larga a pipa
 def _(c):
@@ -100,13 +100,13 @@ def _(c):
 @cena(76)  # pipa + polvo: o polvo que vira pipa
 def _(c):
     c.camera((.6, -10, 1.3), (0, 0, 3.8), 54); clima(c, 'poente-rosa', sol=(-22, 7), chave=(-60, 26)); gramado(c, '#8a7a6a', '#6f5f6a', relevo(2.2, plano=4), n=7000, alto=.2, flores=100, fcores=('rosa', 'creme', 'coral'))
-    s = chapa([(0, 1.5), (1.15, .35), (0, -1.5), (-1.15, .35)], .06, 'coral', 'papel', .01).rx(90) + chapa([(0, 1.5), (0, .35), (-1.15, .35)], .02, 'amarelo', 'papel').rx(90).mv(0, -.05, 0) + chapa([(0, -1.5), (1.15, .35), (0, .35)], .02, 'amarelo', 'papel').rx(90).mv(0, -.05, 0) + olho(.26, 'cobalto', None).mv(-.34, -.12, .30) + olho(.26, 'cobalto', None).mv(.34, -.12, .30); q = RS(2)
+    s = chapa([(0, 1.5), (1.15, .35), (0, -1.5), (-1.15, .35)], .06, 'coral', 'papel', .01).rx(90) + chapa([(0, 1.5), (0, .35), (-1.15, .35)], .02, 'amarelo', 'papel').rx(90).mv(0, -.05, 0) + chapa([(0, -1.5), (1.15, .35), (0, .35)], .02, 'amarelo', 'papel').rx(90).mv(0, -.05, 0) + olho(.26, 'cobalto', None).mv(-.34, -.12, .30) + olho(.26, 'cobalto', None).mv(.34, -.12, .30)
     for i in range(8): a = (i - 3.5) * .16; t = np.linspace(0, 1, 40); L_ = 3.6 + .5 * math.sin(i * 2); s = s + tubo(np.stack([a * .8 + a * 3.4 * t + .28 * np.sin(t * 8 + i), 0 * t, -1.15 + .10 * abs(i - 3.5) - L_ * t], 1), list(.11 * (1 - t) + .018), ('rosa', 'coral')[i % 2], 'pano', 8) + soma([esfera((.04, .02, .04), 'creme', 'pano', 7).mv(a * .8 + a * 3.4 * u + .28 * math.sin(u * 8 + i), -.09 * (1 - u) - .02, -1.15 + .10 * abs(i - 3.5) - L_ * u) for u in np.linspace(.05, .8, 9)])
-    s.ry(-20).poe(-.4, 5, 7.4, 1.1); corda_((1.05, -.5, .72), (-.35, 5, 7.0), .016, 'creme', .9).poe(); gente('segurando', 'petroleo', cabelo='rabo', item='balao', citem='carmim').poe(1.2, -.9, chaoz(c, 1.2, -.9), 1.05, rz=30) if False else gente('puxando', 'petroleo', cabelo='rabo').poe(1.25, -.6, chaoz(c, 1.2, -.6), 1.1, rz=-125); balao_festa('carmim', .7, .15).poe(1.55, -.75, .75)
+    s.ry(-20).poe(-.4, 5, 7.4, 1.1); corda_((1.05, -.5, .72), (-.35, 5, 7.0), .016, 'creme', .9).poe(); gente('puxando', 'petroleo', cabelo='rabo').poe(1.25, -.6, chaoz(c, 1.2, -.6), 1.1, rz=-125); balao_festa('carmim', .7, .15).poe(1.55, -.75, .75)
 
 @cena(77)  # lanterna + balão: o jardim que dá lanternas
 def _(c):
-    c.camera((0, -9.5, 2.2), (0, 0, 2.2), 52); clima(c, 'amarelo', forca=.62, luz=.45, cheia=.7, ceu=[(0, '#f7cf7a'), (.35, '#d9964a'), (1, '#7a5a5a')], sol=(16, 5), chave=(20, 14)); gramado(c, '#8f8a3a', '#6a6a34', relevo(1.2, plano=6), n=10000, alto=.22); q = RS(4)
+    c.camera((0, -9.5, 2.2), (0, 0, 2.2), 52); clima(c, 'amarelo', forca=.62, luz=.45, cheia=.7, ceu=[(0, '#f7cf7a'), (.35, '#d9964a'), (1, '#7a5a5a')], sol=(16, 5), chave=(20, 14)); gramado(c, '#8f8a3a', '#6a6a34', relevo(1.2, plano=6), n=10000, alto=.22)
     for i, (x, y, h, e) in enumerate(((.9, .6, 2.1, .95), (-1.3, 1.6, 2.7, 1.1), (2.3, 2.6, 2.4, 1.), (-2.7, 3.4, 1.9, .9), (.1, 4.2, 3.0, 1.15), (-1.6, 6.5, 2.5, 1.), (3.7, 6, 2.8, 1.1), (1.7, 8, 2.6, 1.), (-4.4, 8, 2.8, 1.1), (-.3, -.6, 1.0, .55))):
         t = curva([(x, y, 0), (x + .10 * e, y, h * .5), (x + .02, y, h + .15 * e), (x + .24 * e, y, h + .38 * e), (x + .48 * e, y, h + .2 * e)], 7); tubo(t, .045 * e, '#5f7a34', 'folha', 7).poe(); lanterna(.62 * e).poe(x + .48 * e, y, h - .56 * e); c.ponto(x + .48 * e, y - .1, h - .35 * e, 'fogo', 20 * e, .1); halo(c, x + .48 * e, y + .3, h - .3 * e, .8 * e, '#ffb850', .4); [folha(.7 * e, '#5f8a3a', w=.26).ry(-34).rz(a).poe(x + .05, y, h * z) for a, z in ((10 + i * 30, .3), (170 + i * 30, .42))]
     gente('oferecendo', 'petroleo', chapeu='palha', cchap='palha', item='regador', citem='coral').poe(-1.25, -1.5, 0, 1.05, rz=70); balao_ar('coral', 'creme', 1.).poe(2.8, 14, 6.4, 1.); vagalumes(c, 40, ((-4, 4), (-3, 7), (.2, 4.5)), '#ffe08a')
@@ -114,7 +114,7 @@ def _(c):
 @cena(78)  # baleia + espelho: mergulho no espelho
 def _(c):
     c.camera((0, -11, 2.8), (0, 0, 3.3), 52); clima(c, 'vinho-dourado', sol=(-20, 6)); terreno(c, relevo(1.6, plano=6), '#7a3a3f', '#542634'); R_ = 2.5; toro(R_, .19, 'ouro', 'metal', 72, 12).poe(.1, 2.4, .10, (1, .62, 1)); cil(R_, R_, .04, '#c98a7a', 'espelho_', 64).poe(.1, 2.4, .10, (1, .62, 1)); tubo([(-2.3, 1.7, .12), (-4.6, .1, .14)], .17, 'ouro', 'metal', 12).poe()
-    b = baleia('#4a6a94', '#f0e2cc').rx(-90).mv(0, 0, 0); b.rx(16).rz(-70).mv(.1, 2.5, 2.2); fatia(b, lambda V: V[:, 2] > .12).poe(); [toro(r, .03, '#ffe0c0', 'polido', 60, 6).poe(.1, 2.4, .15, (1, .62, 1)) for r in (1.35, 1.8)]; q = RS(3)
+    b = baleia('#4a6a94', '#f0e2cc').rx(-90).mv(0, 0, 0); b.rx(16).rz(-70).mv(.1, 2.5, 2.2); fatia(b, lambda V: V[:, 2] > .12).poe(); [toro(r, .03, '#ffe0c0', 'polido', 60, 6).poe(.1, 2.4, .15, (1, .62, 1)) for r in (1.35, 1.8)]
     pontos(c, 90, ((-2.4, 2.6), (1, 3.6), (.2, 4.2)), (.02, .08), '#ffe8d8', 'vidrof', sem=4); gente('bracos', 'amarelo', cabelo='curto', ccab='cab_preto', pele='pele4').poe(1.75, -1.4, 0, rz=150); bando(8, c.rnd, ((-6, 6), (12, 18), (5, 9))).poe(); c.luz(-150, 32, '#ffd0b0', 1.1, 15)
 
 @cena(79)  # guarda-chuva + ilha: a vila debaixo do guarda-chuva

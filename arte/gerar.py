@@ -2,7 +2,7 @@
 """Gera as cartas.
 
   python gerar.py previa 0-14 saida.jpg      folha de prévias (rápida, para conferir)
-  python gerar.py final 0-249 ../cartas      imagens finais em webp
+  python gerar.py final 0-249 ../cartas      imagens finais em webp (pula as que já existem)
 """
 import sys, os, time, traceback, importlib, glob
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -37,14 +37,23 @@ def previa(lista, saida, larg=320, am=12, W2=400, col=5):
     while len(ims) % col: ims.append(np.zeros_like(ims[0]))
     f = np.concatenate([np.concatenate(ims[i:i + col], 1) for i in range(0, len(ims), col)]); cv2.imwrite(saida, f[..., ::-1], [cv2.IMWRITE_JPEG_QUALITY, 88])
 
+def salva(im, saida, n):
+    """grava a carta em dois tamanhos: 800x1200 (zoom) e p/ 400x600 (mão e mesa)"""
+    from PIL import Image
+    os.makedirs(os.path.join(saida, 'p'), exist_ok=True)
+    pq = cv2.resize(im, (400, 600), interpolation=cv2.INTER_AREA)
+    for a, f, q in ((pq, os.path.join(saida, 'p', f'{n:03d}.webp'), 82), (im, os.path.join(saida, f'{n:03d}.webp'), 82)):
+        Image.fromarray(a).save(f + '.tmp', 'WEBP', quality=q, method=6); os.replace(f + '.tmp', f)
+
+def final(lista, saida, larg=600, am=28, W2=800):
+    os.makedirs(saida, exist_ok=True)
+    for n in lista:
+        if os.path.exists(os.path.join(saida, f'{n:03d}.webp')): continue
+        t = time.time()
+        try: salva(carta(n, larg, am, W2), saida, n); print(n, round(time.time() - t, 1), flush=True)
+        except Exception as e: print(n, 'ERRO', repr(e)[:200], [(os.path.basename(x.filename), x.lineno) for x in traceback.extract_tb(e.__traceback__)[-3:]], flush=True)
+
 if __name__ == '__main__':
     carrega(); modo, quais, saida = sys.argv[1:4]
     if modo == 'previa': previa(ids(quais), saida, col=int(sys.argv[4]) if len(sys.argv) > 4 else 5)
-    else:
-        os.makedirs(saida, exist_ok=True)
-        for n in ids(quais):
-            f = os.path.join(saida, f'{n:03d}.webp')
-            if os.path.exists(f): continue
-            t = time.time()
-            try: cv2.imwrite(f, carta(n, 600, 28, 800)[..., ::-1], [cv2.IMWRITE_WEBP_QUALITY, 80]); print(n, round(time.time() - t, 1), flush=True)
-            except Exception as e: print(n, 'ERRO', repr(e)[:200], [(os.path.basename(x.filename), x.lineno) for x in traceback.extract_tb(e.__traceback__)[-3:]], flush=True)
+    else: final(ids(quais), saida)
