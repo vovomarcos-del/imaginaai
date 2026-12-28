@@ -210,13 +210,13 @@ def objeto_mao(item, cor, mE, mD):
 
 # pequenos objetos usados aqui e nos cenários ---------------------------------
 def guarda_chuva(cor='carmim', R=.42, cor2=None, aberto=1., cabo=.95):
-    g = 8; n = 64; m = 10; th = np.linspace(0, 1, m); ph = np.arange(n + 1) / n * 2 * math.pi
+    g = 8; n = 64; m = 10; th = np.linspace(0, 1, m); ph = np.arange(n + 1) / n * 2 * math.pi; gr = max(1., R / .42)  # engrossa o cabo nos guarda-chuvas grandes
     TH, PH = np.meshgrid(th, ph, indexing='ij'); ond = np.abs(np.sin(PH * g / 2)); r = R * np.sin(TH * 1.35) / math.sin(1.35) * (1 - .06 * (1 - ond) * 0 - .045 * ond * TH); z = R * .78 * (np.cos(TH * 1.35) - math.cos(1.35)) + .035 * R * ond * TH ** 3 * 1.6
     c1, c2 = lin(cor), lin(cor2) if cor2 is not None else lin(cor) * .86; C = np.where((np.floor(PH / (2 * math.pi) * g + 1e-6).astype(int) % 2 == 0)[..., None], c1, c2)
     a = grade(r * np.cos(PH), r * np.sin(PH), z, C, 'pano'); z0 = cabo * R * 1.9
-    s = a.mv(0, 0, z0) + grade(r * np.cos(PH) * .985, r * np.sin(PH) * .985, z - .008, C * .7, 'pano').mv(0, 0, z0) + cil(.008, .002, .05, 'carvao').mv(0, 0, z0 + R * .60)
-    s = s + soma([tubo([(0, 0, z0 + R * .59), (R * .55 * math.cos(q), R * .55 * math.sin(q), z0 + R * .42), (R * .96 * math.cos(q), R * .96 * math.sin(q), z0 + .02)], .004, 'chumbo', n=5, liso=4) for q in np.arange(g) * 2 * math.pi / g])
-    return s + tubo([(0, 0, z0 + R * .58), (0, 0, .06), (0, .01, .0), (0, .045, -.025), (0, .085, .005)], .010, 'nogueira', 'polido', 8, liso=4)
+    s = a.mv(0, 0, z0) + grade(r * np.cos(PH) * .985, r * np.sin(PH) * .985, z - .008, C * .7, 'pano').mv(0, 0, z0) + cil(.008 * gr, .002 * gr, .05 * gr, 'carvao').mv(0, 0, z0 + R * .60)
+    s = s + soma([tubo([(0, 0, z0 + R * .59), (R * .55 * math.cos(q), R * .55 * math.sin(q), z0 + R * .42), (R * .96 * math.cos(q), R * .96 * math.sin(q), z0 + .02 * gr)], .004 * gr, 'chumbo', n=5, liso=4) for q in np.arange(g) * 2 * math.pi / g])
+    return s + tubo([(0, 0, z0 + R * .58), (0, 0, .06 * gr), (0, .01 * gr, .0), (0, .045 * gr, -.025 * gr), (0, .085 * gr, .005 * gr)], .010 * gr, 'nogueira', 'polido', 8, liso=4)
 
 def balao_festa(cor='coral', h=.6, r=.13, dx=0., dy=0.):
     q = tubo([(0, 0, 0), (dx * .3 + .02, dy * .3, h * .35), (dx * .7 - .015, dy * .7, h * .7), (dx, dy, h)], .0028, 'creme', n=5, liso=5)

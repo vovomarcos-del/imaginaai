@@ -434,7 +434,7 @@ def oculos(r=.5, cor='carvao', lente='#d9eef2'):
     s = soma([toro(r, r * .10, cor, 'polido', 48, 10).rx(90).mv(x * r * 1.28, 0, 0) + cil(r * .97, r * .97, .012, lente, 'vidro', 40).rx(90).mv(x * r * 1.28, 0, 0) for x in (-1, 1)]) + tubo([(-r * .36, 0, r * .25), (0, -r * .1, r * .45), (r * .36, 0, r * .25)], r * .07, cor, 'polido', 8, liso=5)
     return s + soma([tubo([(x * r * 2.25, 0, r * .25), (x * r * 2.42, r * .3, r * .28), (x * r * 2.4, r * 2.2, r * .25), (x * r * 2.3, r * 2.9, -r * .3)], r * .06, cor, 'polido', 8, liso=5) for x in (-1, 1)])
 def globo_mesa(r=.5):
-    a = np.linspace(-1.9, 1.35, 24); return terra_(r).ry(-22).mv(0, 0, r * 1.75) + tubo(np.stack([np.sin(a) * r * 1.16 * -1, 0 * a, np.cos(a) * r * 1.16], 1), r * .05, 'latao', 'metal', 10).ry(-22).mv(0, 0, r * 1.75) + torno([(0, 0), (r * .62, 0), (r * .64, r * .08), (r * .3, r * .16), (r * .08, r * .24), (r * .07, r * .60)], 'mogno', 'polido', 32, ang=60)
+    a = np.linspace(-3.60, .25, 40); return terra_(r).ry(-22).mv(0, 0, r * 1.75) + tubo(np.stack([np.sin(a) * r * 1.16 * -1, 0 * a, np.cos(a) * r * 1.16], 1), r * .05, 'latao', 'metal', 10).ry(-22).mv(0, 0, r * 1.75) + torno([(0, 0), (r * .62, 0), (r * .64, r * .08), (r * .3, r * .16), (r * .08, r * .24), (r * .07, r * .60)], 'mogno', 'polido', 32, ang=60)
 def rei_xadrez(cor='marfim', h=2., ac='polido', peca='rei'):
     k = h / 2; base = [(0, 0), (.42, 0), (.45, .08), (.42, .16), (.34, .20), (.36, .26), (.27, .36), (.19, .60)]
     if peca == 'rei': pf = base + [(.15, 1.0), (.17, 1.18), (.28, 1.24), (.28, 1.29), (.20, 1.33), (.19, 1.38), (.30, 1.66), (.29, 1.70), (.14, 1.78), (0, 1.80)]; ex = caixa(.07, .07, .30, cor, ac).mv(0, 0, 1.76) + caixa(.22, .07, .07, cor, ac).mv(0, 0, 1.90)
