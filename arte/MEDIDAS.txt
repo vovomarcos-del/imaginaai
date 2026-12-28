@@ -1,0 +1,8 @@
+Tamanhos dos modelos (x largura, y frente(-)/fundo(+), z altura) com os parâmetros padrão; pessoa = 1 de altura
+mao aponta z-.33..1.58 | mao aberta x-.87...55 z-.33..1.68 | chave z0..1 | cadeira x±.25 z0..1.09 (assento .45) | mesa x±.7 y±.45 z.76 | cama x±.61 y±1.06 z1.3 | piano x±.77 y-.77..1.45 z1.88 | poltrona x±.55 z1.28
+xicara x±.82 z.70 | bule x±1.1 z1.13 | garrafa r.34 z1.82 | barco_papel x±1 z1.2 | bote y±1.22 x±.45 z.51 | veleiro x±1.32 z3.19 | navio x-1.6..2.36 z3.68 | submarino x-1.1..1.38 z-.48..1.12 | foguete z-.66..2.76
+ancora x±.94 z2.04 | locomotiva x-1.36..1.23 z1.58 | vagao x±1 z1.44 | bicicleta x±.91 z1 | relogio_pe z2.67 | ampulheta r.7 z2 | lanterna r.3 z1.18 | vela z1.33 | coroa r.7 z-.31...71 | gaiola r.62 z1.51 | espelho x±.68 z2
+telefone x±.36 z.58 | mala x±.54 z.78 | presente ±.49 z1.12 | luneta z1.62 | globo_mesa z1.48 | rei z2.06 | sino r.63 z-.13..1.15 | cartola r1.05 z1.08 | maca r.6 z1.36 | concha x±.91 z1.03 | ovo r.54 z1.40 | olho r.8 centro 0 | envelope x±.5 z.66
+tenda r1.78 z3.31 | moinho z4.43 | iglu r1 y-1.51 z1 | cogumelo r.6 z1.29 | flor z1.47 | castelo x±1.6 z5.8 | torre r.76 z5.77(h=3) | farol r.62 z5.06(h=4) | balao_ar r.94 z2.98 | roda_gigante x±2.7 z5.54 | gramofone z1.67 | poco z2.47 | robo z1.61
+tartaruga y-.79...6 z.53 | caracol y-.65...52 z.71 | baleia y-2.7..3.9 x±1.68 z±.89 | peixe y-.35...61 | polvo ±1 z.95 | agua_viva r.43 z-1.32...34 | borboleta x±.41 | cervo z1.63 | raposa z.73 | gato z.64 | coruja z.87 | passaro z.45 | cavalo z1.36 | elefante z1.64 | ovelha z.62 | pinguim z.80 | cisne z.68 | dragao y-2.65..2 z1.31 | girafa z2.72
+guarda_chuva(R,cabo): aba em z=cabo*R*1.9, ponta +.6R, cabo em 0
