@@ -351,7 +351,7 @@ def gaiola(r=.55, h=1.3, cor='latao', aberta=False, n=20):
         if aberta and abs((a - 4.71 + math.pi) % (2 * math.pi) - math.pi) < .34: 
             z1 = h * .5; s = s + tubo([(math.cos(a) * r, math.sin(a) * r, z1), (math.cos(a) * r, math.sin(a) * r, h * .62)] + [(math.cos(a) * r * math.cos(t), math.sin(a) * r * math.cos(t), h * .62 + math.sin(t) * h * .36) for t in np.linspace(.15, 1.5, 8)], .010, cor, 'metal', 5); continue
         s = s + tubo([(math.cos(a) * r, math.sin(a) * r, .05), (math.cos(a) * r, math.sin(a) * r, h * .62)] + [(math.cos(a) * r * math.cos(t), math.sin(a) * r * math.cos(t), h * .62 + math.sin(t) * h * .36) for t in np.linspace(.15, 1.5, 8)], .010, cor, 'metal', 5)
-    s = s + soma([toro(r, .013, cor, 'metal', 48, 6).mv(0, 0, z * h) for z in (.32, .62)]) + esfera(.05, cor, 'metal', 14).mv(0, 0, h * 1.0) + toro(.075, .014, cor, 'metal', 24, 8).rx(90).mv(0, 0, h * 1.09)
+    s = s + soma([toro(r, .013, cor, 'metal', 48, 6).mv(0, 0, z * h) for z in (.32, .62)]) + esfera(.05, cor, 'metal', 14).mv(0, 0, h) + tubo([(0, 0, h), (0, 0, h * 1.09 - .07)], .016, cor, 'metal', 8) + toro(.075, .014, cor, 'metal', 24, 8).rx(90).mv(0, 0, h * 1.09)
     if aberta: s = s + (soma([tubo([(x, 0, 0), (x, 0, h * .44)], .009, cor, 'metal', 5) for x in np.linspace(0, r * .62, 5)]) + soma([tubo([(0, 0, z), (r * .62, 0, z)], .010, cor, 'metal', 5) for z in (0, h * .44)])).rz(-125).mv(-r * .32, -r * .95, h * .06)
     return s + tubo([(-r * .5, 0, h * .34), (r * .5, 0, h * .34)], .013, 'madeira', n=6)
 def espelho(h=1.9, cor='ouro', reflexo='#dfe9ee', oval=True, pe=True, ac='espelho_'):
