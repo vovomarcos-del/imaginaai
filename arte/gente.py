@@ -240,6 +240,13 @@ def livro_aberto(w=.3, h=.2, cor='carmim', e=.035, folhas=True):
             yy = -h * .36 + k * h * .145; f = .9 if k % 3 else .6; uu = np.linspace(.12, .86 * f, 8); s = s + tubo(np.stack([sg * uu * w / 2, np.full(8, yy), np.interp(uu, u, z) + e * .02], 1), h * .007, 'cinza', n=4) if folhas else s
     return s
 
+def lacao(cor='creme', r=.5):
+    """laço cheio de presente, base em z=0, ~2.2r de largura"""
+    L_ = [el((s * r * .60, 0, r * .42), (r * .56, r * .24, r * .36), cor, .0, (0, s * 16, 0)) for s in (-1, 1)] + [menos(el((s * r * .70, 0, r * .45), (r * .30, r * .6, r * .15), cor, .0, (0, s * 16, 0))) for s in (-1, 1)]
+    return corpo(L_ + [el((0, 0, r * .28), (r * .20, r * .26, r * .22), escurecer(cor, .12), .02)], r * .035, 'cetim') + soma([tubo([(0, -r * .05, r * .2), (s * r * .35, -r * .3, r * .02), (s * r * .75, -r * .55, -r * .28)], [r * .10, r * .16, r * .20], escurecer(cor, .08), 'cetim', 10, liso=5, chato=.22) for s in (-1, 1)])
+def gravata(cor='creme', r=.2):
+    """laço chato de rabo de pipa"""
+    return soma([chapa([(0, r * .10), (s * r, r * .55), (s * r * .9, 0), (s * r, -r * .55), (0, -r * .10)][::s], r * .14, cor, 'pano', r * .03).rx(90).mv(0, r * .07, 0) for s in (-1, 1)]) + esfera(r * .17, escurecer(cor, .2), 'pano', 10)
 def laco(cor='creme', r=.08):
     return soma([toro(r * .55, r * .16, cor, 'cetim', 20, 8).esc(1, .62, 1).rx(90).mv(sg * r * .55, 0, r * .4) for sg in (-1, 1)]) + esfera(r * .24, cor, 'cetim', 10).mv(0, 0, r * .2) + soma([tubo([(0, 0, r * .1), (sg * r * .5, -r * .3, r * .06), (sg * r, -r * .8, r * .02)], r * .13, cor, 'cetim', 6, liso=3, chato=.4) for sg in (-1, 1)])
 
