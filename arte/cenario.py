@@ -534,3 +534,35 @@ def fatia(p, fica):
         k = fica(V); A2 = A[k[A].all(1)] if len(A) else A; B2 = B[k[B].all(1)] if len(B) else B; r = r + P({ac: [V, A2, B2, C]})
     return r
 folhagem = _folhas
+def corte_mar(c, cor='#1f8a9a', fundo='#06323f', tipo='mar', frente=-3.2, claro='#8fe0d8', bolhas=40, raios=4, sem=0, prof=14):
+    """vista metade fora, metade dentro d'água; a linha d'água é z=0; a câmera deve estar um pouco acima de 0"""
+    c.pos['nevoa'] = None; n = 120; x = np.linspace(-16, 16, n); v = np.linspace(0, 1, 30) ** 1.3; X, V_ = np.meshgrid(x, v, indexing='ij'); on = .07 * np.sin(x * 1.7 + sem) + .05 * np.sin(x * 3.1 + 1) + .03 * fbm(x * 2, 0, sem, 2, 3); Z = on[:, None] * (1 - V_) - prof * V_
+    grade(X, 0 * X + frente, Z, mistv(cor, fundo, V_), 'geleia').poe(); tubo([(a, frente - .02, b) for a, b in zip(x, on)], .028, '#e8fffb', 'nuvem', 6).poe()
+    Xb, Zb = np.meshgrid(np.linspace(-60, 60, 8), np.linspace(-40, -.02, 24), indexing='ij'); grade(Xb, 0 * Xb + 34, Zb, mistv(fundo, mistura(cor, claro, .25), suave(-22, 0, Zb)), 'luzf').poe()
+    A, B = _leque(frente, 400, 60, 120, 18, 2.6, 1.); grade(A, B, np.interp(A, x, on) * np.exp(-(B - frente) / 3) - .01, cor, tipo).poe(); q = RS(sem + 2)
+    for i in range(raios): a = q.uniform(-5, 5); facho((a + 1.4, 4, -.1), (a - 1.2, 3, -9), .25, 1.0, clarear(cor, .5), .10).poe()
+    if bolhas: pontos(c, bolhas, ((-4, 4), (frente + .3, 5), (-7, -.4)), (.025, .08), '#e8fffa', 'luzf', sem=sem)
+    c.alt = lambda a, b: np.zeros(np.broadcast(a, b).shape)
+def silhueta(p, cor='#1b1420', ac='sombra', e=.012):
+    """achata um modelo contra um plano y (sombra ou recorte de papel)"""
+    q = p.copia().esc(1, e, 1).ac(ac); q.pinta(lambda V, C: lin(cor) * np.ones_like(C)); return q
+def carrossel(n=6, r=1.7, h=2.6, c1='carmim', c2='creme', giro=0, bicho=None):
+    from bichos import cavalo
+    s = cil(r * 1.3, r * 1.3, .16, c1, 'cetim', 60, .02) + cil(r * 1.22, r * 1.22, .05, c2, 'cetim', 60).mv(0, 0, .16) + cil(.32, .28, h, c2, 'cetim', 28).mv(0, 0, .2) + tenda(r * 1.12, .01, c1, c2, .62, 24).esc(1.05, 1.05, .78).mv(0, 0, h + .1) + toro(r * 1.24, .07, 'ouro', 'metal', 60, 8).mv(0, 0, h + .12)
+    ks = ['branco', 'rosinha', 'ceu', 'menta', 'amarelo', 'lilas', 'salmao', 'creme']
+    for i in range(n): a = math.radians(giro) + i / n * 2 * math.pi; m = cavalo_carrossel(ks[i % 8], ('carmim', 'petroleo', 'violeta')[i % 3]) if bicho is None else bicho(i); s = s + m.esc(.92).rz(math.degrees(a) + 180).mv(math.cos(a) * r, math.sin(a) * r, .2 + .16 * math.sin(i * 2.4))
+    return s + soma([esfera(.05, '#ffe6a0', 'luz', 8).mv(math.cos(a) * r * 1.3, math.sin(a) * r * 1.3, h + .12) for a in np.arange(26) / 26 * 2 * math.pi])
+
+def reflexo(c, p, x=0, y=0, z=0, e=1., rz=0, agua=0., cor=None, t=.25, onda=.03, dz=.02):
+    """pinta na água o reflexo de p posto em (x,y,z), visto da câmera (serve para a água mostrar outra coisa)"""
+    q = p.copia().esc(e).rz(rz).mv(x, y, z); C0 = np.array(c.cde, float); L_ = v3(-.35, -.7, .62); L_ /= np.linalg.norm(L_); q2 = P(); mx = 0; mn = 1e9; D = []
+    for v in q.d.values():
+        V, A, B, C = v; N = np.zeros_like(V)
+        for F in (A, B):
+            if len(F): n = np.cross(V[F[:, 1]] - V[F[:, 0]], V[F[:, 2]] - V[F[:, 0]]); [np.add.at(N, F[:, k], n) for k in range(F.shape[1])]
+        N /= np.maximum(np.linalg.norm(N, axis=1, keepdims=True), 1e-9); v[3] = C * (.42 + .62 * np.clip(N @ L_, 0, 1))[:, None]; W = V.copy(); W[:, 2] = 2 * agua - V[:, 2]; d = np.linalg.norm(W - C0, axis=1); D.append((W, d)); mn, mx = min(mn, d.min()), max(mx, d.max())
+    for v, (W, d) in zip(q.d.values(), D):
+        s = (C0[2] - agua - dz) / np.maximum(C0[2] - W[:, 2], 1e-6); R = C0 + (W - C0) * s[:, None]; R[:, 0] += onda * np.sin(R[:, 1] * 9 + 2 * np.sin(R[:, 1] * 2.3)) * np.clip((y - R[:, 1]) * .5, 0, 1); R[:, 2] = agua + dz * (1.9 - .9 * (d - mn) / max(mx - mn, 1e-6)); v[0] = R
+        if cor is not None: v[3] = v[3] * (1 - t) + lin(cor) * t
+    for v in q.d.values(): q2 = q2 + P({'papel': v})
+    q2.poe(); return q2

@@ -17,7 +17,7 @@ def _(c):
 def _(c):
     c.camera((0, -9, 1.7), (0, 0, 2.5), 50); clima(c, 'amarelo', chave=(-110, 40)); dunas(c, '#ecc77e', '#d9a45a', 1.4, plano=3); q = c.rnd
     k = 2.6; torno([(0, .03), (.33 * k, .03), (.395 * k, .09 * k), (.395 * k, .84 * k), (0, .84 * k)], '#2f9fb5', 'geleia', 48).poe(.3, 1.2, 0); garrafa(1.8).poe(.3, 1.2, 0, k)
-    c.ponto(.3, .9, 1.9, '#fff0c0', 50, .4); peixe('laranja', 'creme').rz(-70).poe(.35, .75, 1.35, 1.45); [peixe('coral', 'creme').rz(100).poe(.3 + x, 1.3, z, .4) for x, z in ((-.5, .8), (.5, 2.2))]
+    c.ponto(.3, .9, 1.9, '#fff0c0', 50, .4); peixe('laranja', 'creme').rz(-78).poe(.35, .20, 1.35, 1.45); [peixe('coral', 'creme').rz(100).poe(.3 + x, 1.3, z, .4) for x, z in ((-.5, .8), (.5, 2.2))]
     pontos(c, 16, ((-.3, 1.), (.9, 1.5), (.4, 2.4)), (.03, .07), '#eaffff', 'luzf'); gente('guarda', 'petroleo', chapeu='palha', cchap='palha', item='lupa', rosto=False).poe(-1.25, -.6, 0, rz=140)
     no(c, concha(.35), 1.9, -2, rz=20, rx=-20); no(c, rocha(.4, '#b08a5a', 3), -2.5, 1.8); nuvens3d(c, [(-6, 18, 6.5, 4), (6, 22, 8, 5)])
 
@@ -148,10 +148,10 @@ def _(c):
 
 @cena(21)  # pipa + polvo: o polvo que solta oito pipas
 def _(c):
-    c.camera((0, -10, 1.2), (0, 0, 3.4), 54); clima(c, 'cinza-ambar', sol=(18, 7)); xadrez(c, '#e6d2ae', '#4a3f45')
-    polvo('#c4507a', 'rosinha', rnd=RS(4)).poe(0, .8, .1, 1.7); q = RS(8)
+    c.camera((0, -10, 1.2), (0, 0, 3.4), 54); clima(c, 'cinza-ambar', sol=(-30, 8), chave=(-70, 28)); xadrez(c, '#e6d2ae', '#4a3f45')
+    pl = polvo('#c4507a', 'rosinha', rnd=RS(4)); pl.poe(0, .8, .1, 1.7); pt = sorted([p * 1.7 + v3(0, .8, .1) for p in pl.pontas], key=lambda p: p[0]); q = RS(8)
     for i, (x, y, z, k1, k2) in enumerate(((-2.6, 3, 5.6, 'carmim', 'amarelo'), (-.9, 5, 7.4, 'petroleo', 'creme'), (1.4, 4, 6.4, 'laranja', 'turquesa'), (3.0, 5, 7.9, 'roxo', 'ambar'), (2.5, 1.6, 4.2, 'verde', 'creme'), (-2.4, 7, 9.2, 'cobalto', 'coral'))):
-        pipa(k1, k2, 1.7, sem=i).ry(-x * 7 + 4).poe(x, y, z, 1.); a = i * 1.05 + .4; corda_((math.cos(a) * 1.5, .8 - abs(math.sin(a)) * .9, .9 + .3 * (i % 2)), (x, y, z - .5), .017, 'creme', .3).poe()
+        pipa(k1, k2, 1.7, sem=i).ry(-x * 7 + 4).poe(x, y, z, 1.); p = pt[(0, 2, 5, 7, 6, 1)[i]]; corda_((p[0], p[1], p[2] + .03), (x, y, z - .5), .017, 'creme', .3).poe()
 
 @cena(22)  # lanterna + balão: soltar as luzes no mar
 def _(c):
@@ -183,7 +183,7 @@ def _(c):
     tubo(curva([(1.2, 3, -4), (1.0, 3, 0), (.4, 3, 3), (.7, 3, 6), (.4, 3, 9)], 8), [1.35 - .02 * i for i in range(33)], '#3a3230', 'casca', 26).poe(); [tubo(curva(p, 6), list(np.linspace(r, .1, 6 * (len(p) - 1) + 1)), '#3a3230', 'casca', 12).poe() for p, r in (([(.5, 3, 3.6), (-1.6, 2.6, 4.9), (-3.4, 2.4, 6.2)], .5), ([(.6, 3, 5.4), (2.4, 2.8, 6.4), (4, 2.6, 7.6)], .45), ([(.5, 3, 7), (-1, 3, 8.4), (-2.4, 3, 9.6)], .4))]
     a = np.linspace(-.95 * math.pi, .30 * math.pi, 40); R_ = 2.5; pts = np.stack([.55 + np.cos(a) * R_, 2.6 + np.sin(a) * R_ * .92, 1.0 + (a + 3) * .34], 1); trilhos([tuple(p) for p in pts], .5, .22).poe()
     for i, (k, m) in enumerate(((17, locomotiva('carmim')), (10.4, vagao('petroleo')), (4.0, vagao('mostarda')))): p = pts[int(k)]; d = pts[int(k) + 1] - p; m.rz(180 + math.degrees(math.atan2(d[1], d[0]))).poe(p[0], p[1], p[2] + .06, .62)
-    folhagem([(-3.4, 2.4, 6.6), (-2.4, 3, 7.4), (4, 2.6, 7.9), (2.8, 3, 7.4), (-2.4, 3, 9.6), (.4, 3, 9.6), (1.6, 3, 9.2), (-.8, 3.4, 8.8)], 1.5, 9000, '#1f4a3a', '#7fb06a', .13, c.rnd).poe(); [lanterna(.5).poe(x, y, z) or c.ponto(x, y - .1, z + .2, 'fogo', 16, .1) for x, y, z in ((-2.2, 2.4, 4.2), (2.7, 2.6, 5.5))]
+    folhagem([(-3.4, 2.4, 6.6), (-2.4, 3, 7.4), (4, 2.6, 7.9), (2.8, 3, 7.4), (-2.4, 3, 9.6), (.4, 3, 9.6), (1.6, 3, 9.2), (-.8, 3.4, 8.8)], 1.5, 9000, '#1f4a3a', '#7fb06a', .13, c.rnd).poe(); [lanterna(.5).poe(x, y, z) and c.ponto(x, y - .1, z + .2, 'fogo', 16, .1) for x, y, z in ((-2.2, 2.4, 4.2), (2.7, 2.6, 5.5))]
     gente('sentado', 'coral', cabelo='trancas').poe(-1.75, 2.45, 5.22, .8, rz=20); vagalumes(c, 50, ((-4, 4), (-3, 5), (0, 9)))
 
 @cena(27)  # xícara + farol: tempestade em copo de chá

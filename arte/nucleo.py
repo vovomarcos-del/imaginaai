@@ -524,6 +524,7 @@ def material(ac):
         tl = _nt(nt, 'ShaderNodeBsdfTranslucent'); _lig(nt, cor, tl.inputs[0]); mx = _nt(nt, 'ShaderNodeMixShader'); mx.inputs[0].default_value = a['transl']; _lig(nt, fim, mx.inputs[1]); _lig(nt, tl.outputs[0], mx.inputs[2]); fim = mx.outputs[0]
     _lig(nt, fim, out.inputs[0]); _MATS[ac] = m; return m
 
+NO_ESPELHO = [True]  # False: o que for posto daqui em diante não aparece refletido na água nem no espelho
 def _objeto(v, ac, nome):
     V, A, B, C = v
     if len(V) == 0: return None
@@ -536,6 +537,7 @@ def _objeto(v, ac, nome):
     me.update(calc_edges=True); me.materials.append(material(ac))
     o = bpy.data.objects.new(nome, me); bpy.context.scene.collection.objects.link(o)
     if ac in ('veu',): o.visible_shadow = False
+    if not NO_ESPELHO[0]: o.visible_glossy = False
     return o
 
 # ------------------------------------------------------------------ cena
