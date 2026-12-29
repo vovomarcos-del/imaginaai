@@ -94,6 +94,10 @@ O QR code e o link da sala usam o endereço em que a página foi aberta.
   - **Bônus, em toda rodada:** cada jogador (menos o narrador) ganha 1 ponto por voto que a sua carta recebeu.
 - O jogo acaba no fim da rodada em que alguém chega a 30 pontos.
 
+## Versão no rodapé
+
+Embaixo de todas as telas aparecem, em letra pequena, a versão e a data da atualização. O número conta as atualizações publicadas no `main` (a 9 é a que criou o rodapé, no pull request 9). A cada nova atualização, some 1 e troque a data na linha `<footer class="versao">` do `index.html`.
+
 ## Pastas
 
 - `index.html`: o jogo.

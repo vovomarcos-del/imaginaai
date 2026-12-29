@@ -156,7 +156,10 @@ label.check input{width:22px;height:22px;min-height:0;margin-top:3px;flex:none}
 /* chat de texto e voz */
 #chat{position:fixed;right:max(14px,env(safe-area-inset-right));bottom:max(14px,env(safe-area-inset-bottom));z-index:15;display:flex;flex-direction:column;align-items:flex-end;gap:10px;width:min(350px,calc(100vw - 28px));pointer-events:none}
 #chat>*{pointer-events:auto;max-width:100%}
-#lobby,#game{padding-bottom:110px}
+#lobby,#game{padding-bottom:110px;min-height:100vh;min-height:100dvh}
+/* versão: bem pequena, embaixo de tudo; na sala e na partida fica acima dos botões do chat */
+.versao{position:relative;margin:-40px 0 0;padding:10px 20px calc(14px + env(safe-area-inset-bottom));text-align:center;font-size:11px;line-height:1.4;color:var(--soft)}
+#lobby:not(.hidden)~.versao,#game:not(.hidden)~.versao{margin-top:-110px;padding-bottom:84px}
 .chatpanel{width:100%;height:min(420px,56vh,56dvh);display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line);border-radius:20px;box-shadow:0 18px 44px -14px rgba(20,5,30,.6);overflow:hidden}
 .chathead{display:flex;align-items:center;justify-content:space-between;padding:8px 8px 8px 16px;border-bottom:1px solid var(--line)}
 .chathead h3{font-size:20px}
@@ -307,6 +310,9 @@ label.check input{width:22px;height:22px;min-height:0;margin-top:3px;flex:none}
   <aside id="side" aria-label="Ranking"><h3>Ranking</h3><ol class="side-rank" id="players"></ol></aside>
  </main>
 </section>
+
+<!-- A cada atualização publicada: somar 1 na versão e trocar a data (dia da publicação, horário de Brasília) -->
+<footer class="versao">Versão 9 · atualizado em <time datetime="2026-12-29">29/12/2026</time></footer>
 
 <aside id="chat" class="hidden" aria-label="Chat da sala">
  <section id="chatPanel" class="chatpanel hidden" aria-label="Mensagens">
