@@ -121,8 +121,9 @@ label.check input{width:22px;height:22px;min-height:0;margin-top:3px;flex:none}
 .sw.on{outline:3px solid var(--ink);outline-offset:3px}
 .sw:disabled{opacity:.25}
 .score{display:grid;gap:6px}
-.track{position:relative;height:34px;border-radius:999px;background:var(--panel);border:1px solid var(--line)}
-.track .tok{position:absolute;top:50%;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;border:2px solid var(--panel);transition:left .6s}
+.track{position:relative;height:48px;border-radius:999px;background:var(--panel);border:1px solid var(--line)}
+.track .tok{position:absolute;top:50%;width:34px;height:34px;margin:-17px 0 0 -17px;transition:left .6s}
+.track .tok svg{display:block;width:100%;height:100%;overflow:visible}
 .track .goal{position:absolute;right:10px;top:50%;transform:translateY(-50%);font-size:12px;font-weight:800;color:var(--soft)}
 .players{display:flex;flex-wrap:wrap;gap:8px}
 .pl{display:flex;align-items:center;gap:7px;border-radius:999px;padding:5px 12px 5px 6px;background:var(--panel);border:1px solid var(--line);font-size:14px}
@@ -380,6 +381,9 @@ const handSize = n => n===3 ? 7 : 6;
 const perPlayer = n => n===3 ? 2 : 1;
 const tellerOf = s => s.order[s.st];
 const votersOf = s => s.order.filter(u=>u!==tellerOf(s));
+// Peão da trilha: coelho de perfil, desenho próprio; o corpo usa a cor do jogador (currentColor).
+const COELHO = (()=>{ const corpo='<path d="M20 13C16 10 13 5 14.5 2.5C17 1.5 21 6 22.5 11Z"/><path d="M21.5 12C20 7 20.5 2 23 1C25.5 2 26 7 25 12Z"/><circle cx="5" cy="22.5" r="3.2"/><path d="M5 27C4 19 10 14.5 17 16C18 12 21 10.5 24 10.5C28 10.5 30.5 13.5 30.5 16C30.5 19 28 20.5 25.5 20.5C25.5 23 25 25 24 26.5H26.5C28.5 26.5 28.5 30 26.5 30H8C6 30 5.3 29 5 27Z"/>';
+ return `<svg viewBox="0 0 32 32" aria-hidden="true"><g fill="#2a1838" stroke="#2a1838" stroke-width="2.6" stroke-linejoin="round">${corpo}</g><g fill="currentColor">${corpo}</g><circle cx="5" cy="22.5" r="2.6" fill="#fff"/><path d="M9.5 28.5C8.5 23.5 12 20.5 15.5 21.5C18.5 22.5 18.5 26 17 28.5" fill="none" stroke="#2a1838" stroke-width="1.3" stroke-linecap="round" opacity=".55"/><circle cx="25.3" cy="15" r="1.5" fill="#2a1838"/></svg>`; })();
 const COLORS = ['#ff7a59','#3fc1b0','#f5c451','#8e7dff','#ff5fa2','#5ab0ff','#9bd65a','#c9b8a6'];
 const CNAMES = ['Coral','Turquesa','Amarelo','Lilás','Rosa','Azul','Verde','Areia'];
 const validColor = c => Number.isInteger(c) && c>=0 && c<COLORS.length;
@@ -1114,7 +1118,11 @@ function renderGame(){
  if(key!==lastKey){ sel=[]; lastKey=key; $('#clueInput').value=''; }
  $('#gameCode').textContent=code;
  // placar
- $('#track').innerHTML='<span class="goal">30</span>'+s.order.map((u,i)=>`<span class="tok" title="${esc(nickOf(u))}: ${s.scores[u]||0}" style="left:calc(14px + (100% - 50px) * ${Math.min(s.scores[u]||0,WIN)/WIN});background:${COLORS[(s.colors?.[u]??i)%8]};transform:translateY(${(i%3-1)*5}px)"></span>`).join('');
+ // empatados ficam em leque (só no desenho), para nenhum coelho sumir atrás do outro
+ $('#track').innerHTML='<span class="goal">30</span>'+s.order.map((u,i)=>{
+  const sc=s.scores[u]||0, p=Math.min(sc,WIN), k=s.order.slice(0,i).filter(v=>Math.min(s.scores[v]||0,WIN)===p).length, dx=k*7*(p>WIN/2?-1:1);
+  return `<span class="tok" title="${esc(nickOf(u))}: ${sc}" style="left:calc(24px + (100% - 74px) * ${p/WIN});color:${COLORS[(s.colors?.[u]??i)%8]};transform:translate(${dx}px,${(i%3-1)*5}px)">${COELHO}</span>`;
+ }).join('');
  const ranked=s.order.slice().sort((a,b)=>(s.scores[b]||0)-(s.scores[a]||0));
  $('#players').innerHTML=ranked.map(u=>{
   const sc=s.scores[u]||0, pos=1+ranked.filter(v=>(s.scores[v]||0)>sc).length;
