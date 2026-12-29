@@ -216,13 +216,13 @@ label.check input{width:22px;height:22px;min-height:0;margin-top:3px;flex:none}
   <ul>
    <li>De 3 a 8 jogadores. Cada um escolhe um apelido e uma cor na sala de espera.</li>
    <li>Cada pessoa recebe 6 cartas (7 se forem só 3 jogadores). O baralho tem 250 cartas.</li>
-   <li>Quem cria a sala escolhe o chat: sem chat, de voz, de texto ou de voz e texto.</li>
+   <li>Quem cria a sala escolhe o chat: sem chat (para jogar no mesmo lugar), de voz, de texto ou de voz e texto.</li>
    <li>O primeiro narrador é quem entrou primeiro na sala. Depois, a vez passa em ordem para o próximo.</li>
   </ul>
 
   <h3>Como é uma rodada</h3>
   <ol class="steps">
-   <li><b>A pista</b>O narrador escolhe uma carta da sua mão e escreve uma pista: uma palavra, uma frase, um verso de música, um som, o que quiser.</li>
+   <li><b>A pista</b>O narrador escolhe uma carta da sua mão e escreve uma pista: uma palavra, uma frase, um verso de música, um som, o que quiser. Na sala sem chat, ele não escreve: fala a pista em voz alta e só manda a carta.</li>
    <li><b>As cartas dos outros</b>Cada jogador escolhe da própria mão a carta que melhor combina com a pista, para enganar os outros. Com 3 jogadores, cada um escolhe 2 cartas.</li>
    <li><b>A mesa</b>As cartas são embaralhadas junto com a do narrador e aparecem numeradas na mesa. Ninguém sabe de quem é cada uma.</li>
    <li><b>A votação</b>Todos, menos o narrador, votam na carta que acham que é a do narrador. Ninguém pode votar na própria carta. Dá para trocar o voto até todos votarem.</li>
@@ -776,6 +776,7 @@ let myMsgs=null;            // minhas mensagens; null = ainda carregando
 let seenAt=null, chatOpen=false, sending=Promise.resolve(), peekTimer=null;
 
 const chatMode = () => CHAT_MODES[room?.settings?.chat] ? room.settings.chat : 'ambos';
+const falada = () => chatMode()==='nenhum'; // sem chat: todos no mesmo lugar, a pista é dita em voz alta e ninguém escreve nada
 const hasText = () => ['texto','ambos'].includes(chatMode());
 const hasVoice = () => ['voz','ambos'].includes(chatMode());
 const isPlayer = u => room?.phase==='lobby' ? !!seats[u] : !!room?.order?.includes(u);
@@ -862,6 +863,7 @@ function renderChatChoice(host){
  setHtml($('#chatChoice'), (host
   ? `<div class="seg" role="group" aria-label="Chat da sala">${Object.entries(CHAT_MODES).map(([k,n])=>`<button class="small" data-chat="${k}" aria-pressed="${k===m}">${n}</button>`).join('')}</div>`
   : `<span>${CHAT_MODES[m]}</span> <span class="muted">(escolha de quem criou a sala)</span>`)
+  + (falada()?'<p class="muted" style="margin:8px 0 0">Para jogar no mesmo lugar: o narrador fala a pista em voz alta e só manda a carta. Ninguém escreve nada.</p>':'')
   + (no&&hasVoice()?'<p class="muted" style="margin:8px 0 0">O chat de voz não funciona aqui. Ele funciona no jogo aberto fora do claude.ai.</p>':''));
 }
 $('#chatChoice').addEventListener('click',e=>{
@@ -1192,14 +1194,14 @@ function renderGame(){
  let mesa='';
 
  if(s.phase==='clue'){
-  if(isSt){ hint.textContent='Você é o narrador. Escolha uma carta da sua mão e escreva uma pista para ela.'; handPick=1; inp.classList.remove('hidden'); btn.textContent='Contar a pista'; btn.classList.remove('hidden'); btn.disabled = sel.length!==1 || !inp.value.trim(); }
-  else hint.textContent=`${nickOf(st)} está escolhendo uma carta e pensando numa pista…`;
+  if(isSt){ hint.textContent='Você é o narrador. '+(falada()?'Escolha uma carta da sua mão, diga a pista em voz alta e mande a carta.':'Escolha uma carta da sua mão e escreva uma pista para ela.'); handPick=1; inp.classList.toggle('hidden',falada()); btn.textContent=falada()?'Mandar a carta':'Contar a pista'; btn.classList.remove('hidden'); btn.disabled = sel.length!==1 || (!falada() && !inp.value.trim()); }
+  else hint.textContent=falada() ? `${nickOf(st)} está escolhendo uma carta e vai dizer a pista em voz alta…` : `${nickOf(st)} está escolhendo uma carta e pensando numa pista…`;
  }
  else if(s.phase==='submit'){
   if(isSt){ hint.textContent='Os outros estão escolhendo cartas que combinem com a sua pista.'; mesa=cardEl(s.stCard,{extra:'<span class="tag"><b>Sua carta</b></span>'}); }
   else if(inGame){
    const sent=playValid(s,me,plays[me]);
-   hint.textContent = k===2 ? 'Escolha 2 cartas da sua mão que combinem com a pista.' : 'Escolha a carta da sua mão que melhor combina com a pista.';
+   hint.textContent = (k===2 ? 'Escolha 2 cartas da sua mão que combinem com a pista' : 'Escolha a carta da sua mão que melhor combina com a pista') + (falada() ? ` que ${nickOf(st)} falou.` : '.');
    handPick=k; btn.textContent = sent ? 'Trocar escolha' : (k===2?'Enviar cartas':'Enviar carta'); btn.classList.remove('hidden'); btn.disabled = sel.length!==k;
    if(sent){ note.textContent='Enviado. Dá para trocar até todos enviarem.'; if(!sel.length) sel=plays[me].cards.slice(); btn.disabled = sel.length!==k || sel.every(c=>plays[me].cards.includes(c)); }
   } else hint.textContent='Os jogadores estão escolhendo cartas.';
@@ -1291,8 +1293,8 @@ $('#btnAct').onclick=async()=>{
  try{
   if(s.phase==='clue' && tellerOf(s)===me){
    const card=sel[0], text=$('#clueInput').value.trim();
-   if(card===undefined||!text){busy=false;return}
-   await transact(r=>r.turn===s.turn&&r.game===s.game&&tellerOf(r)===me?giveClue(r,card,text):null);
+   if(card===undefined||(!text&&!falada())){busy=false;return}
+   await transact(r=>r.turn===s.turn&&r.game===s.game&&tellerOf(r)===me?giveClue(r,card,falada()?'':text):null);
   }
   else if(s.phase==='submit'){
    await db.doc(`rooms/${code}/plays/${safeId(me)}`).set({uid:me,game:s.game,turn:s.turn,cards:sel.slice(),at:Date.now()});

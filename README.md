@@ -18,6 +18,7 @@ O jogo é a página `index.html` (regras e interface) mais a pasta `cartas/`, co
 
 Na sala de espera, quem criou a sala escolhe **Sem chat**, **Chat de voz**, **Chat de texto** ou **Voz e texto** (padrão). Os botões ficam no canto de baixo da tela, na sala de espera e durante a partida.
 
+- **Sem chat:** para jogar todos no mesmo lugar. Não há nada para escrever: o narrador fala a pista em voz alta e só manda a carta.
 - **Texto:** cada mensagem tem até 200 letras, e a sala guarda as últimas 30 de cada pessoa. Quem está assistindo também pode escrever.
 - **Voz:** só para jogadores da partida. Cada um toca em **Entrar na voz** e libera o microfone; dá para silenciar ou sair quando quiser. Quem não liberar o microfone entra só para ouvir. O som vai direto de um aparelho para o outro (WebRTC, com o PeerJS) e o jogo não grava nada.
 - O microfone só funciona em endereço `https://` (como o do GitHub Pages) ou em `localhost`. Em algumas redes a voz pode não conectar, pelo mesmo motivo da conexão direta explicado abaixo.
