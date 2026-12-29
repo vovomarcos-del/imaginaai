@@ -211,7 +211,7 @@ label.check input{width:22px;height:22px;min-height:0;margin-top:3px;flex:none}
   <ul>
    <li>De 3 a 8 jogadores. Cada um escolhe um apelido e uma cor na sala de espera.</li>
    <li>Cada pessoa recebe 6 cartas (7 se forem só 3 jogadores). O baralho tem 250 cartas.</li>
-   <li>Quem cria a sala escolhe como todos conversam: por voz, por texto ou dos dois jeitos.</li>
+   <li>Quem cria a sala escolhe o chat: sem chat, de voz, de texto ou de voz e texto.</li>
    <li>O primeiro narrador é quem entrou primeiro na sala. Depois, a vez passa em ordem para o próximo.</li>
   </ul>
 
@@ -706,12 +706,12 @@ $('#fan').innerHTML = [203,21,5,132,210].map((id,i)=>`<div class="card" style="t
 function show(view){for(const v of ['home','lobby','game'])$('#'+v).classList.toggle('hidden',v!==view)}
 
 /* ================= chat da sala: texto e voz =================
- Quem cria a sala escolhe, na sala de espera, voz, texto ou os dois (settings.chat).
+ Quem cria a sala escolhe, na sala de espera: sem chat, voz, texto ou os dois (settings.chat).
  Texto: um documento por jogador (rooms/CÓDIGO/chat/ID) com as últimas mensagens dele.
  Voz: cada um que entra na voz abre um Peer próprio e publica o endereço em
  rooms/CÓDIGO/voice/ID; os aparelhos ligam uns para os outros direto, por WebRTC.
  O som nunca passa pelo aparelho que guarda a sala nem fica gravado. */
-const CHAT_MODES={ambos:'Voz e texto',voz:'Só voz',texto:'Só texto'};
+const CHAT_MODES={nenhum:'Sem chat',voz:'Chat de voz',texto:'Chat de texto',ambos:'Voz e texto'};
 const MSG_KEEP=30, MSG_LEN=200;
 const VOICE_OK = !window.claude?.use && typeof Peer!=='undefined' && typeof RTCPeerConnection!=='undefined';
 const ICON={
@@ -723,8 +723,8 @@ let myMsgs=null;            // minhas mensagens; null = ainda carregando
 let seenAt=null, chatOpen=false, sending=Promise.resolve(), peekTimer=null;
 
 const chatMode = () => CHAT_MODES[room?.settings?.chat] ? room.settings.chat : 'ambos';
-const hasText = () => chatMode()!=='voz';
-const hasVoice = () => chatMode()!=='texto';
+const hasText = () => ['texto','ambos'].includes(chatMode());
+const hasVoice = () => ['voz','ambos'].includes(chatMode());
 const isPlayer = u => room?.phase==='lobby' ? !!seats[u] : !!room?.order?.includes(u);
 const chatNick = u => room?.nicks?.[u] || seats[u]?.nick || chat[u]?.nick || 'Jogador';
 const chatDot = u => { const c=room?.phase==='lobby'?seats[u]?.color:room?.colors?.[u]; return `<span class="dot" style="background:${validColor(c)?COLORS[c]:'#999'}"></span>`; };
@@ -809,7 +809,7 @@ function renderChatChoice(host){
  setHtml($('#chatChoice'), (host
   ? `<div class="seg" role="group" aria-label="Chat da sala">${Object.entries(CHAT_MODES).map(([k,n])=>`<button class="small" data-chat="${k}" aria-pressed="${k===m}">${n}</button>`).join('')}</div>`
   : `<span>${CHAT_MODES[m]}</span> <span class="muted">(escolha de quem criou a sala)</span>`)
-  + (no&&m!=='texto'?'<p class="muted" style="margin:8px 0 0">O chat de voz não funciona aqui. Ele funciona no jogo aberto fora do claude.ai.</p>':''));
+  + (no&&hasVoice()?'<p class="muted" style="margin:8px 0 0">O chat de voz não funciona aqui. Ele funciona no jogo aberto fora do claude.ai.</p>':''));
 }
 $('#chatChoice').addEventListener('click',e=>{
  const k=e.target.closest('[data-chat]')?.dataset.chat; if(!k||k===chatMode()) return;
